@@ -1,0 +1,62 @@
+#
+# Arch Linux ARM mirrors, for arch-ounce.
+#
+# pacman tries them in this order. The first three were the fastest from
+# the network this image was made for (2026-11-20: 440-660 KB/s, where
+# mirror.archlinuxarm.org redirected to one giving 45 KB/s, so the first
+# pacman -Sy took minutes). Elsewhere, move the nearest mirrors to the top
+# (the list from the pacman-mirrorlist package follows, commented out), or
+# keep only the last line: it picks one by location.
+#
+Server = http://fl.us.mirror.archlinuxarm.org/$arch/$repo
+Server = http://nj.us.mirror.archlinuxarm.org/$arch/$repo
+Server = http://ca.us.mirror.archlinuxarm.org/$arch/$repo
+Server = http://mirror.archlinuxarm.org/$arch/$repo
+
+#
+# Arch Linux ARM repository mirrorlist
+# Generated on 2026-04-11
+#
+
+## Geo-IP based mirror selection and load balancing
+# Server = http://mirror.archlinuxarm.org/$arch/$repo
+
+### Mirrors by country
+
+### Denmark
+## Aalborg
+# Server = http://dk.mirror.archlinuxarm.org/$arch/$repo
+
+### France
+## Paris
+# Server = http://fr.mirror.archlinuxarm.org/$arch/$repo
+
+### Germany
+## Aachen
+# Server = http://de3.mirror.archlinuxarm.org/$arch/$repo
+## Berlin
+# Server = http://de.mirror.archlinuxarm.org/$arch/$repo
+## Coburg
+# Server = http://de4.mirror.archlinuxarm.org/$arch/$repo
+
+### Greece
+## Athens
+# Server = http://gr.mirror.archlinuxarm.org/$arch/$repo
+
+### Hungary
+## Budapest
+# Server = http://hu.mirror.archlinuxarm.org/$arch/$repo
+
+### Taiwan
+## Hsinchu
+# Server = http://tw2.mirror.archlinuxarm.org/$arch/$repo
+## New Taipei City
+# Server = http://tw.mirror.archlinuxarm.org/$arch/$repo
+
+### United States
+## California
+# Server = http://ca.us.mirror.archlinuxarm.org/$arch/$repo
+## Florida
+# Server = http://fl.us.mirror.archlinuxarm.org/$arch/$repo
+## New Jersey
+# Server = http://nj.us.mirror.archlinuxarm.org/$arch/$repo

@@ -1,0 +1,21 @@
+# arch-ounce: the desktop's menu (a tap on the desktop).
+[begin] (arch-ounce)
+[encoding] {UTF-8}
+  [exec] (Terminal) {xterm -fa Monospace -fs 11}
+  [exec] (Clock) {xclock}
+  [exec] (GTK 3 demo) {gtk3-demo}
+  [exec] (GTK 3 widget factory) {gtk3-widget-factory}
+  [separator]
+  [submenu] (Fluxbox)
+    [config] (Configure)
+    [submenu] (Styles) {Choose a style...}
+      [stylesdir] (/usr/share/fluxbox/styles)
+    [end]
+    [workspaces] (Workspaces)
+    [reconfig] (Reload the settings)
+    [restart] (Restart)
+  [end]
+  [separator]
+  [exit] (Exit X)
+[endencoding]
+[end]

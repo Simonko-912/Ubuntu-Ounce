@@ -1,0 +1,43 @@
+# (Copied from cordial-switch2, keeping the libounce entries.)
+# Functions that may reach an SVC kaiHEN does not allow, because a check made
+# at run time keeps the SVC from being made where it is not allowed. Read by
+# tools/check_svc.py, which fails the build on any other reachable SVC outside
+# 0x01-0x29, 0x2c, 0x2d, 0x32-0x36 and 0x80.
+#
+# Each line: a function's name as in the ELF's symbol table, the numbers of
+# the SVCs its check covers (such as 0x30,0x31), then the reason. A line
+# covers an svc with one of those numbers:
+# - in that function;
+# - anywhere else, when every path to it from a root (an entry, or a function
+#   whose address is taken) passes through a function that lists its number.
+#   libounce's SVC wrappers hold nothing but the svc, so the check is in a
+#   caller, which is the function listed.
+# Any other svc fails: one with another number, also in a listed function or
+# below it, and one that a new caller reaches without passing the check.
+# A name must stand for one function in the ELF.
+#
+# The reason says where the check is, so that it can be read again when the
+# code changes. List only functions whose check you have read, and list the
+# function that makes the check, not the wrapper it guards.
+#
+# The devkit: lines name the devkit whose code the libounce and kaiHEN checks
+# below were read in, as lines of $DEVKITPRO/ounce-devkit-version.txt. The
+# audit fails when the devkit differs: read those checks again in the new
+# code (the audit's table names the svc and its path), then update the lines.
+# envIsSyscallHinted reads the SVC hints hbloader passes, which must match
+# kaiHEN's policy; the probe's step 1 prints them.
+
+# switch/source/main.c
+
+# switch/trapprobe/source/cases.S (cordial-trapprobe): svc #0 whose exception is
+# what the case measures. If it never reaches the program, the process ends,
+# and the next launch records that as the case's outcome.
+
+# libounce and kaiHEN's JIT hooks, read in cordial-probe.elf's disassembly
+devkit: libounce 39406be1f25a
+devkit: kaihen ddbf02006672
+jitCreate 0x4b,0x4c libounce jit.c: calls svcCreateCodeMemory (0x4b) and svcControlCodeMemory (0x4c) only on its CodeMemory path, taken only after envIsSyscallHinted(0x4b) and envIsSyscallHinted(0x4c) both return true
+jitClose 0x4c libounce jit.c: calls svcControlCodeMemory (0x4c) only for a Jit of type CodeMemory, which jitCreate makes only after envIsSyscallHinted(0x4b) and envIsSyscallHinted(0x4c)
+jitTransitionToWritable 0x78 libounce jit.c: calls svcUnmapProcessCodeMemory (0x78) only for a SetProcessMemoryPermission Jit when kaiHEN's JIT hooks (__nx_jit_map_code, __nx_jit_unmap_code) are not linked; without them jitCreate makes that type only after envIsSyscallHinted(0x73), (0x77) and (0x78)
+jitTransitionToExecutable 0x73,0x77 libounce jit.c: calls svcMapProcessCodeMemory (0x77) and svcSetProcessMemoryPermission (0x73) only for a SetProcessMemoryPermission Jit when kaiHEN's JIT hooks are not linked; without them jitCreate makes that type only after envIsSyscallHinted(0x73), (0x77) and (0x78)
+tmemClose 0x52 libounce tmem.c: calls tmemUnmap, whose svcUnmapTransferMemory (0x52) undoes tmemMap, only when the TransferMemory's map_addr is set (cbz on it), which only tmemMap does after svcMapTransferMemory (0x51, itself disallowed) succeeds

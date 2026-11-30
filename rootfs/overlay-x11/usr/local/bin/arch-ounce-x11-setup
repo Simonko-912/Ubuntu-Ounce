@@ -1,0 +1,31 @@
+#!/bin/sh
+# arch-ounce: the caches that the packages' install scripts would have made
+# (tools/mklximg.py does not run them): GSettings schemas, GdkPixbuf's
+# loaders, GTK's input methods and icon caches, fontconfig's cache.
+# .xinitrc runs it before every session; once everything was made, it
+# returns at once.
+stamp=/var/lib/arch-ounce/x11-setup
+[ -e "$stamp" ] && exit 0
+mkdir -p /var/lib/arch-ounce
+echo "arch-ounce: preparing the graphical environment's caches..." >&2
+failed=""
+run() { "$@" >/dev/null 2>&1 || failed="$failed ${1##*/}"; }
+command -v glib-compile-schemas >/dev/null && run glib-compile-schemas /usr/share/glib-2.0/schemas
+if command -v gdk-pixbuf-query-loaders >/dev/null; then
+    mkdir -p /usr/lib/gdk-pixbuf-2.0/2.10.0
+    run gdk-pixbuf-query-loaders --update-cache
+fi
+command -v gtk-query-immodules-3.0 >/dev/null && run gtk-query-immodules-3.0 --update-cache
+if command -v gtk-update-icon-cache >/dev/null; then
+    for d in /usr/share/icons/*/; do
+        [ -f "$d/index.theme" ] && run gtk-update-icon-cache -q -f "$d"
+    done
+fi
+command -v fc-cache >/dev/null && run fc-cache -s
+if [ -n "$failed" ]; then
+    # GTK 3's tools need libglycin, which the loader cannot map yet.
+    echo "arch-ounce: not made yet (tried again next session):$failed" >&2
+else
+    touch "$stamp"
+fi
+exit 0

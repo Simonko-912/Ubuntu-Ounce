@@ -1,0 +1,57 @@
+# Everything so far in one image: the shell and tools (m1), pacman with its
+# keyring, the CA certificates and the network tools (m2), users and sudo
+# (accounts), X with twm, fluxbox, xterm and GTK 3's demos (x11), fastfetch,
+# and Vulkan: the Khronos loader and vulkaninfo, with the guest driver for
+# the console's GPU (build/overlay-gpu: run gpu/build.sh first; it works
+# with gpu=1 in arch-ounce.cfg).
+#overlay x11
+#overlay gpu
+filesystem
+bash
+coreutils
+grep
+sed
+gawk
+findutils
+diffutils
+less
+which
+procps-ng
+util-linux
+tar
+gzip
+xz
+file
+nano
+pacman
+archlinuxarm-keyring
+ca-certificates
+iproute2
+iputils
+net-tools
+shadow
+pam
+pambase
+sudo
+xorg-server
+xf86-video-fbdev
+xf86-input-evdev
+xorg-xinit
+xorg-xauth
+xterm
+xorg-twm
+fluxbox
+xorg-xsetroot
+xorg-xclock
+xorg-xdpyinfo
+xorg-xev
+# The input devices (tests/input-test.sh): what X makes of them, and the
+# evdev nodes themselves (the gamepads, /dev/input/event3 and up).
+xorg-xinput
+evtest
+xorg-xwininfo
+xorg-xwd
+gtk3-demos
+fastfetch
+vulkan-icd-loader
+vulkan-tools

@@ -1,0 +1,37 @@
+# Graphics: milestone 1's shell and base tools, then an X server on the
+# framebuffer (/dev/fb0) with evdev input (/dev/input/event*), startx,
+# fluxbox (and twm), xterm, a few X tools and GTK 3's demos (GTK 3 does not
+# start yet: the loader cannot map libglycin). rootfs/overlay-x11
+# configures them; tests/x11-test.sh says how to build the image.
+filesystem
+bash
+coreutils
+grep
+sed
+gawk
+findutils
+diffutils
+less
+which
+procps-ng
+util-linux
+tar
+gzip
+xz
+file
+nano
+xorg-server
+xf86-video-fbdev
+xf86-input-evdev
+xorg-xinit
+xorg-xauth
+xterm
+xorg-twm
+fluxbox
+xorg-xsetroot
+xorg-xclock
+xorg-xdpyinfo
+xorg-xev
+xorg-xwininfo
+xorg-xwd
+gtk3-demos

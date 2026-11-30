@@ -1,0 +1,3 @@
+## arch-ounce: members of the group wheel may run any command as any user
+## (useradd -m -G wheel NAME; then "sudo pacman -S ..." works as on Arch).
+%wheel ALL=(ALL:ALL) ALL

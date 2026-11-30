@@ -1,0 +1,17 @@
+! arch-ounce: fluxbox's settings (the window manager startx starts). Its menu
+! opens with a tap (or a click) on the desktop.
+session.menuFile:	~/.fluxbox/menu
+session.keyFile:	~/.fluxbox/keys
+session.styleFile:	/usr/share/fluxbox/styles/bloe
+session.configVersion:	13
+session.screen0.workspaces:	2
+session.screen0.workspaceNames:	One,Two,
+session.screen0.focusModel:	ClickFocus
+session.screen0.autoRaise:	true
+session.screen0.clickRaises:	true
+session.screen0.toolbar.visible:	true
+session.screen0.toolbar.placement:	BottomCenter
+session.screen0.toolbar.widthPercent:	100
+session.screen0.toolbar.tools:	prevworkspace, workspacename, nextworkspace, iconbar, systemtray, clock
+session.screen0.strftimeFormat:	%H:%M
+session.screen0.iconbar.mode:	{static groups} (workspace)

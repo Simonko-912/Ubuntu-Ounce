@@ -1,0 +1,15 @@
+build/
+probe/build/
+probe/romfs/
+probe/*.elf
+probe/*.nacp
+probe/*.map
+loader/build/
+loader/*.elf
+loader/*.nacp
+loader/licenses/
+tools/__pycache__/
+release/
+sd-card/
+*.nro
+zip.log

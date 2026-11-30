@@ -1,0 +1,18 @@
+# Milestone 1: a shell and the base tools.
+filesystem
+bash
+coreutils
+grep
+sed
+gawk
+findutils
+diffutils
+less
+which
+procps-ng
+util-linux
+tar
+gzip
+xz
+file
+nano

@@ -1,0 +1,11 @@
+# The console's network as nifm reports it (tests/net-if-test.sh): Wi-Fi
+# with three bars, 90DNS as the name server. The addresses are TEST-NET-1's
+# (RFC 5737), which lead nowhere: the PC never reaches a real host through
+# the model's addresses, whatever a test does with them.
+connected 1
+wired 0
+addr 192.0.2.191/24
+gw 192.0.2.1
+mtu 1400
+signal 3
+dns 207.246.121.77

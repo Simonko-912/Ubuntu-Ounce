@@ -1,0 +1,27 @@
+# Milestone 2: the network and pacman. Milestone 1's shell and base tools,
+# then pacman with Arch Linux ARM's keyring and the CA certificates, and the
+# network's own tools: ip and ss (iproute2), ping (iputils), and ifconfig,
+# route and netstat (net-tools).
+filesystem
+bash
+coreutils
+grep
+sed
+gawk
+findutils
+diffutils
+less
+which
+procps-ng
+util-linux
+tar
+gzip
+xz
+file
+nano
+pacman
+archlinuxarm-keyring
+ca-certificates
+iproute2
+iputils
+net-tools

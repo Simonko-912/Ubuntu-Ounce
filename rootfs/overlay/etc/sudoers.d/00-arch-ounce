@@ -1,0 +1,14 @@
+## arch-ounce: sudo runs the command itself (execve), instead of in a child
+## process it waits for.
+##
+## - use_pty: the loader has no pseudo-terminals (/dev/ptmx) yet, and sudo
+##   would fail with "unable to allocate pty".
+## - pam_session, pam_setcred: with them, sudo stays as the command's parent
+##   and learns that it ended from SIGCHLD through a signal handler, which
+##   the loader does not run yet: sudo would never return.
+##
+## With all three off (and no I/O logging), sudo executes the command
+## directly. PAM still checks the password and the account; the PAM session
+## modules (pam_limits, pam_systemd, ...) are not run for sudo. Delete this
+## file once the loader has pseudo-terminals and signal handlers.
+Defaults !use_pty, !pam_session, !pam_setcred
