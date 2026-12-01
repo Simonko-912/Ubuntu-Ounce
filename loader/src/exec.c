@@ -123,7 +123,7 @@ static void exec_cred(task *t, vnode *vn, kcred *nc, int *secure)
 }
 
 /* Builds the initial stack: argc, argv, envp, auxv and the strings. */
-static uint64_t build_stack(uintptr_t base, size_t size, char *const argv[], char *const envp[], const char *execfn,
+static uint64_t build_stack(task *t, uintptr_t base, size_t size, char *const argv[], char *const envp[], const char *execfn,
                             ao_image *main, ao_image *interp, const kcred *cr, int secure)
 {
     uint8_t *top = (uint8_t *)base + size;
@@ -190,6 +190,17 @@ static uint64_t build_stack(uintptr_t base, size_t size, char *const argv[], cha
         *w++ = envpp[i];
     *w++ = 0;
     memcpy(w, aux, (size_t)na * 8);
+    /* Keep a copy of the auxv for /proc/<pid>/auxv (synth.c): rustix reads
+     * that file when it cannot use PR_GET_AUXV, and coreutils' tools are
+     * rustix's clients here. */
+    free(t->auxv);
+    t->auxv = malloc((size_t)na * 8);
+    if (t->auxv) {
+        memcpy(t->auxv, aux, (size_t)na * 8);
+        t->auxv_len = (size_t)na * 8;
+    } else {
+        t->auxv_len = 0;
+    }
     free(argp);
     free(envpp);
     return (uint64_t)(uintptr_t)sp;
@@ -324,7 +335,7 @@ static long exec_load(task *t, const char *path, char *const argv[], char *const
         return -LX_ENOMEM;
     }
     memset(regs, 0, sizeof(*regs));
-    regs->sp = build_stack(stack, ssize, argv, envp, path, main_img, interp, cred, secure);
+    regs->sp = build_stack(t, stack, ssize, argv, envp, path, main_img, interp, cred, secure);
     regs->pc = interp ? interp->entry : main_img->entry;
     snprintf(exe, exelen, "%s", fullpath);
     *out_mm = m;

@@ -83,7 +83,7 @@ static void *test_thread(void *arg)
     t->host_sp = ((uint64_t)(uintptr_t)t->host_stack + hs) & ~15ULL;
     __asm__ volatile("mrs %0, tpidr_el0" : "=r"(t->host_tp));
     t->tid = gettid();
-    ao_host_ctx_table[t->tid & 4095] = (uint64_t)(uintptr_t)t;
+    ao_host_ctx_table[t->tid & (AO_HOST_CTX_SLOTS - 1)] = (uint64_t)(uintptr_t)t;
     pt_thread_init(t);
 
     static const struct {

@@ -290,7 +290,7 @@ static long sys_getrandom(uint64_t ubuf, size_t len)
     return (long)len;
 }
 
-static long sys_prctl(int op, uint64_t a)
+static long sys_prctl(int op, uint64_t a, uint64_t len)
 {
     switch (op) {
     case 15: { /* PR_SET_NAME: the calling thread's name (proc.c) */
@@ -345,6 +345,18 @@ static long sys_prctl(int op, uint64_t a)
     }
     case 47: /* PR_CAP_AMBIENT: IS_SET 1, RAISE 2, LOWER 3, CLEAR_ALL 4 */
         return a >= 1 && a <= 4 ? 0 : -LX_EINVAL;
+    case 0x41555856: { /* PR_GET_AUXV: copy the process's auxv (exec.c keeps
+                        * a copy for this) into the caller's buffer and give
+                        * its length, as Linux ≥ 6.4 does: rustix reads it
+                        * before /proc/self/auxv, and coreutils is built on
+                        * rustix. */
+        task *t = k_task();
+        if (!t->auxv || !t->auxv_len)
+            return -LX_ENOSYS;
+        if (len && copy_to_user(a, t->auxv, t->auxv_len > len ? len : t->auxv_len))
+            return -LX_EFAULT;
+        return (long)t->auxv_len;
+    }
     }
     return -LX_EINVAL;
 }
@@ -557,7 +569,7 @@ long k_syscall(ao_thread *th, uint64_t nr, uint64_t a0, uint64_t a1, uint64_t a2
     case NR_setfsuid: case NR_setfsgid: case NR_getgroups: case NR_setgroups: case NR_capget: case NR_capset:
         return sys_cred(T, nr, a);
     case NR_personality: return 0;
-    case NR_prctl: return sys_prctl((int)A0, A1);
+    case NR_prctl: return sys_prctl((int)A0, A1, A2);
     case NR_getpriority: return 20;
     case NR_setpriority: return 0;
     case NR_sched_getaffinity: return sys_sched_getaffinity((int)A0, A1, A2);

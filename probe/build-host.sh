@@ -10,6 +10,7 @@ cd "$(dirname "$0")"
 . ../tools/ndk-env.sh
 OUT=../build/probe-host
 mkdir -p "$OUT/files"
+OUT=$(cd "$OUT" && pwd)
 
 # The payload: a libc-free shared library, laid out like GNU ld's output
 # (64 KiB maximum page size), with no packed relocations.
@@ -17,14 +18,16 @@ $NDK_CC -O2 -fPIC -shared -nostdlib -Wl,-z,max-page-size=65536 -Wl,-z,nopack-rel
     -Wl,--hash-style=both -o "$OUT/files/payload.so" payload/payload.c payload/payload_asm.S
 
 # Ubuntu's zlib and glibc, from verified packages.
-python3 -I ../tools/apt_fetch.py zlib glibc >/dev/null
-CACHE=${AO_CACHE:-$HOME/.cache/ubuntu-ounce}
+python3 -I ../tools/apt_fetch.py zlib1g libc6 >/dev/null
+CACHE=${AO_PKG_CACHE:-${AO_CACHE:-$HOME/.cache/ubuntu-ounce}}
 tmp=$(mktemp -d)
-for p in "$CACHE"/pkg/zlib-*-aarch64.pkg.tar.* "$CACHE"/pkg/glibc-[0-9]*-aarch64.pkg.tar.*; do
-    case "$p" in *.sig) continue ;; esac
-    bsdtar -xf "$p" -C "$tmp" usr/lib 2>/dev/null || true
+for p in "$CACHE"/pkg/zlib1g_*_arm64.deb "$CACHE"/pkg/libc6_*_arm64.deb; do
+    bsdtar -xf "$p" -C "$tmp" data.tar.zst
+    bsdtar -xf "$tmp/data.tar.zst" -C "$tmp"
+    rm -f "$tmp/data.tar.zst"
 done
-cp -L "$tmp/usr/lib/libz.so.1" "$tmp/usr/lib/ld-linux-aarch64.so.1" "$tmp/usr/lib/libc.so.6" "$OUT/files/"
+find "$tmp" \( -name 'libz.so.1*' -o -name 'ld-linux-aarch64.so.1*' -o -name 'libc.so.6*' \) \
+    -exec cp -L {} "$OUT/files/" \;
 rm -rf "$tmp"
 
 SRC=../loader/src

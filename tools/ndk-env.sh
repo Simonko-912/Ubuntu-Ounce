@@ -11,6 +11,16 @@ if [ -z "${ANDROID_NDK:-}" ]; then
     done
 fi
 if [ -z "${ANDROID_NDK:-}" ]; then
+    # No NDK here: fall back to a cross gcc on the PATH when one is there,
+    # which makes the same static aarch64 programs for qemu-aarch64.
+    for c in aarch64-linux-gnu-gcc clang;
+    do
+        if command -v "$c" >/dev/null 2>&1; then
+            NDK_CC="$c"
+            export NDK_CC
+            return 0
+        fi
+    done
     echo "Set ANDROID_NDK to an Android NDK (r27 or newer)." >&2
     exit 1
 fi

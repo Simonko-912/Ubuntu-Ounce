@@ -555,6 +555,24 @@ static int gen_cmdline(task *self, void *arg, char **out, size_t *len)
     return 0;
 }
 
+/* /proc/<pid>/auxv: the auxv exec.c built for the program (rustix reads it
+ * when PR_GET_AUXV is too old; the pairs of words follow the ELF ABI's
+ * layout, NUL-padded to 512 bytes as Linux does). */
+static int gen_auxv(task *self, void *arg, char **out, size_t *len)
+{
+    task *t = proc_task(arg, self);
+    if (!t || !t->auxv)
+        return -LX_ENOENT;
+    size_t n = t->auxv_len;
+    char *b = malloc(n);
+    if (!b)
+        return -LX_ENOMEM;
+    memcpy(b, t->auxv, n);
+    *out = b;
+    *len = n;
+    return 0;
+}
+
 /* ---- thread names: /proc/<pid>/comm and /proc/<pid>/task/<tid>/comm --------
  * The name of the process's main thread (the process's name), or of one of
  * its threads: proc.c's k_thread_name. Writing one renames that thread, for
@@ -911,7 +929,8 @@ static int dyn_piddir(task *self, snode *dir, uint64_t *cookie, kdirent *out, co
     } ents[] = {{"exe", LX_S_IFLNK | 0777}, {"cwd", LX_S_IFLNK | 0777}, {"fd", LX_S_IFDIR | 0500},
                 {"cmdline", LX_S_IFREG | 0444}, {"comm", LX_S_IFREG | 0644}, {"maps", LX_S_IFREG | 0444},
                 {"stat", LX_S_IFREG | 0444}, {"status", LX_S_IFREG | 0444}, {"mounts", LX_S_IFREG | 0444},
-                {"mountinfo", LX_S_IFREG | 0444}, {"task", LX_S_IFDIR | 0555}, {"net", LX_S_IFLNK | 0777}};
+                {"mountinfo", LX_S_IFREG | 0444}, {"task", LX_S_IFDIR | 0555}, {"net", LX_S_IFLNK | 0777},
+                {"auxv", LX_S_IFREG | 0444}};
     (void)self;
     (void)g_pid_template;
     const int n = sizeof(ents) / sizeof(ents[0]);
@@ -940,6 +959,7 @@ static int dyn_piddir(task *self, snode *dir, uint64_t *cookie, kdirent *out, co
                 c->link = fixed_link;
                 c->arg = "/proc/net";
                 break;
+            case 12: c->gen = gen_auxv; break;
             }
             *found = &c->vn;
             return 0;

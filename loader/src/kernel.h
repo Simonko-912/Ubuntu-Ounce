@@ -230,6 +230,9 @@ typedef struct task {
     char exe[K_PATH_MAX];
     char *cmdline;      /* NUL-separated argv */
     size_t cmdline_len;
+    uint64_t *auxv;     /* the auxv build_stack laid on its stack, copied
+                         * (synth.c's /proc/<pid>/auxv; rustix reads it) */
+    size_t auxv_len;
     /* fork without copy-on-write: the parent this child shares memory
      * with until it calls execve or exits */
     struct task *fork_parent;

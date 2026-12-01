@@ -88,6 +88,11 @@ import mklximg  # noqa: E402
 from apt_fetch import dep_name, parse_stanzas  # noqa: E402
 
 DEFAULT_LOADER = os.path.join(os.path.dirname(HERE), "build/host/ubuntu-ounce-host")
+# dpkg's own trigger areas, lowest priority first: the distribution's hooks
+# live under usr, the local admin's under etc (dpkg --assert-support-predepends
+# reads its directories the same way).
+SYSTEM_HOOKS = "usr/share/debianutils"
+DEFAULT_HOOKDIR = "etc/apt/apt.conf.d"
 # Where the steps leave their work. /run and /tmp hold only what lives
 # while the system runs, and /dev, /proc and /sys are the loader's own.
 TREES = ("usr", "etc", "var")
