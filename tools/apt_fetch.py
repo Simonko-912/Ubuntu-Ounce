@@ -180,13 +180,20 @@ def dep_name(dep):
 
 
 def dep_list(stanza):
-    """Pre-Depends and Depends as one list of dependency strings."""
+    """Pre-Depends and Depends as one list of dependency strings; an
+    alternative group ('a | b') stays one string, apt tries its names in
+    order too."""
     out = []
     for field in DEP_FIELDS:
         for part in stanza.get(field, "").split(","):
             if part.strip():
                 out.append(part.strip())
     return out
+
+
+def dep_alts(dep):
+    """'a | b' -> ['a', 'b']; one name otherwise."""
+    return [p.strip() for p in dep.split("|") if p.strip()]
 
 
 def provides_names(stanza):
@@ -259,7 +266,22 @@ class Repo:
         order, state = [], {}
 
         def visit(dep, chain):
-            e = self.find(dep)
+            # An alternative group: apt takes one of its names, a package
+            # it already picked first, else the first one the index has.
+            e = None
+            if "|" in dep:
+                alts = dep_alts(dep)
+                for alt in alts:
+                    if state.get(dep_name(alt)) in ("active", "done"):
+                        e = self.find(alt)
+                        break
+                if e is None:
+                    for alt in alts:
+                        e = self.find(alt)
+                        if e is not None:
+                            break
+            else:
+                e = self.find(dep)
             if e is None:
                 raise SystemExit(f"error: nothing provides '{dep}' "
                                  f"(needed by {' <- '.join(chain) or 'command line'})")

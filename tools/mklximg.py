@@ -62,6 +62,9 @@ import tarfile
 import tempfile
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import apt_fetch                      # noqa: E402  (deb_parts, same folder)
+
 MAGIC = b"LXIMG\0\0\1"
 SKIP = {"debian-binary", "control.tar", "data.tar"}
 
@@ -130,7 +133,7 @@ def parse_control(text):
                 break
             continue
         if key is not None and line[:1] in (" ", "\t"):
-            cur[key][-1] += " " + line.strip()
+            cur[-1] += " " + line.strip()
             continue
         k, sep, v = line.partition(":")
         if sep:
@@ -210,56 +213,47 @@ def put_file(tree, path, data, mtime, mode=0o644):
     tree.put(path, n)
 
 
-# desc's fields in the order libalpm writes them (be_local.c), with the
-# .PKGINFO key each comes from.
-DESC_FIELDS = [("NAME", "pkgname"), ("VERSION", "pkgver"), ("BASE", "pkgbase"), ("DESC", "pkgdesc"),
-               ("GROUPS", "group"), ("URL", "url"), ("LICENSE", "license"), ("ARCH", "arch"),
-               ("BUILDDATE", "builddate"), ("INSTALLDATE", None), ("PACKAGER", "packager"), ("SIZE", "size"),
-               ("REASON", None), ("VALIDATION", None), ("REPLACES", "replaces"), ("DEPENDS", "depend"),
-               ("OPTDEPENDS", "optdepend"), ("CONFLICTS", "conflict"), ("PROVIDES", "provides"),
-               ("XDATA", "xdata")]
+# The status stanza's fields in the order dpkg writes them, taken from the
+# package's control member (a key missing there is left out).
+CONTROL_ORDER = ["Essential", "Section", "Priority", "Installed-Size", "Maintainer",
+                 "Source", "Architecture", "Origin", "Bugs", "Version", "Depends",
+                 "Pre-Depends", "Breaks", "Conflicts", "Replaces", "Provides",
+                 "Recommends", "Suggests", "Enhances", "Built-Using",
+                 "Static-Built-Using", "Multi-Arch", "Homepage", "Description"]
 
 
-def pacman_db(tree, pkgs, now):
-    """/var/lib/pacman/local, as pacman leaves it after installing pkgs:
-    [(info from add_package, explicit)]."""
-    root = "var/lib/pacman/local"
-    put_file(tree, root + "/ALPM_DB_VERSION", b"9\n", now)
+def dpkg_status(tree, pkgs, now):
+    """/var/lib/dpkg, as dpkg leaves it after installing pkgs:
+    [(info from add_package, explicit)]. Every installed package gets its
+    stanza in status, its Conffiles from the control member's md5sums, and
+    the list of its paths in info/; what came in as a dependency is marked
+    automatic in extended_status, as apt-mark and 'apt autoremove' read it."""
+    root = "var/lib/dpkg"
+    statuses, marks = [], []
     for info, explicit in pkgs:
-        pi = info["pkginfo"]
-        if not pi.get("pkgname") or not pi.get("pkgver"):
+        pi = info["control"]
+        name = pi.get("Package", [None])[0]
+        if not name or not pi.get("Version"):
             continue
-        name, ver = pi["pkgname"][0], pi["pkgver"][0]
-        d = f"{root}/{name}-{ver}"
-        desc = []
-        for field, key in DESC_FIELDS:
-            if field == "INSTALLDATE":
-                vals = [str(now)]
-            elif field == "REASON":
-                vals = [] if explicit else ["1"]
-            elif field == "VALIDATION":
-                vals = ["pgp"]   # apt_fetch.py checked every package's signature
-            else:
-                vals = pi.get(key, [])
-            if vals:
-                desc.append(f"%{field}%\n" + "".join(v + "\n" for v in vals) + "\n")
-        put_file(tree, d + "/desc", "".join(desc).encode(), now)
-        files = "%FILES%\n" + "".join(f + "\n" for f in info["files"]) + "\n"
-        backup = pi.get("backup", [])
-        if backup:
-            files += "%BACKUP%\n"
-            for b in backup:
-                n = tree.get(b)
-                md5 = hashlib.md5(n.data).hexdigest() if n is not None and stat.S_ISREG(n.mode) else ""
-                files += f"{b}\t{md5}\n"
-            files += "\n"
-        put_file(tree, d + "/files", files.encode(), now)
-        if info["mtree"]:
-            put_file(tree, d + "/mtree", info["mtree"], now)
-        if info["install"]:
-            put_file(tree, d + "/install", info["install"], now)
-    for d in ("var/lib/pacman/sync", "var/cache/pacman/pkg"):
-        put_dirs(tree, d, now)
+        out = [f"Package: {name}\n", "Status: install ok installed\n"]
+        for key in CONTROL_ORDER:
+            for v in pi.get(key, []):
+                out.append(f"{key}: {v}\n")
+        for b in info["conffiles"]:
+            md5 = info["md5sums"].get(b.lstrip("/"), "")
+            out.append(f"Conffiles:\n {b} {md5}\n")
+        statuses.append("".join(out))
+        if not explicit:
+            marks.append(f"Package: {name}\nArchitecture: {pi.get('Architecture', ['any'])[0]}\n"
+                         "Auto-Installed: yes\n")
+        put_file(tree, f"{root}/info/{name}.list",
+                 "".join(f + "\n" for f in info["files"]).encode(), now)
+    put_file(tree, root + "/status", ("\n".join(statuses) + "\n").encode(), now)
+    put_file(tree, root + "/status-aux/extended_status",
+             ("\n".join(marks) + ("\n" if marks else "")).encode(), now)
+    put_dirs(tree, root + "/parts", now)
+    put_dirs(tree, root + "/updates", now)
+    put_dirs(tree, "var/cache/apt/archives", now)
 
 
 def der_tlv(b, i):
@@ -631,7 +625,7 @@ def main():
     for p in pkgs:
         infos.append((add_package(tree, p["path"]), p.get("explicit", True)))
     now = int(time.time()) if epoch is None else epoch
-    pacman_db(tree, infos, now)
+    dpkg_status(tree, infos, now)
     anchors = ca_bundles(tree, now)
     trusted = pacman_keyring(tree, now, epoch)
     for d in a.add:
