@@ -3,8 +3,8 @@
 #
 #   probe/build-host.sh [--no-run]
 #
-# The payload library is built with the NDK; the Arch Linux ARM files come
-# from the package cache (tools/alarm_fetch.py fetches them).
+# The payload library is built with the NDK; the Ubuntu files come
+# from the package cache (tools/apt_fetch.py fetches them).
 set -eu
 cd "$(dirname "$0")"
 . ../tools/ndk-env.sh
@@ -16,9 +16,9 @@ mkdir -p "$OUT/files"
 $NDK_CC -O2 -fPIC -shared -nostdlib -Wl,-z,max-page-size=65536 -Wl,-z,nopack-relative-relocs \
     -Wl,--hash-style=both -o "$OUT/files/payload.so" payload/payload.c payload/payload_asm.S
 
-# Arch Linux ARM's zlib and glibc, from verified packages.
-python3 -I ../tools/alarm_fetch.py zlib glibc >/dev/null
-CACHE=${ARCHOUNCE_CACHE:-$HOME/.cache/arch-ounce}
+# Ubuntu's zlib and glibc, from verified packages.
+python3 -I ../tools/apt_fetch.py zlib glibc >/dev/null
+CACHE=${AO_CACHE:-$HOME/.cache/ubuntu-ounce}
 tmp=$(mktemp -d)
 for p in "$CACHE"/pkg/zlib-*-aarch64.pkg.tar.* "$CACHE"/pkg/glibc-[0-9]*-aarch64.pkg.tar.*; do
     case "$p" in *.sig) continue ;; esac

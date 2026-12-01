@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT
  *
- * arch-ounce-probe's tests, the same on the console and on the PC.
+ * ubuntu-ounce-probe's tests, the same on the console and on the PC.
  *
  * What they establish, in order of risk:
  *  1 synthetic  - code mapped by RO's MapJitCode and data mapped by
@@ -11,9 +11,9 @@
  *  3 payload    - a real linker's layout: relocations, .data, .bss, and the
  *                 patched instructions: cntvct, svc through a stub with every
  *                 register kept, brk through a trap stub;
- *  4 zlib       - Arch Linux ARM's own libz.so.1 runs: crc32, adler32,
+ *  4 zlib       - Ubuntu's own libz.so.1 runs: crc32, adler32,
  *                 compress2 and uncompress;
- *  5 glibc      - Arch's ld.so and libc.so.6 map, with their 471 svc stubs;
+ *  5 glibc      - Ubuntu's ld.so and libc.so.6 map, with their 471 svc stubs;
  *  6 scale      - 256 images mapped and unmapped, and how long it takes.
  */
 #include "ptests.h"
@@ -364,7 +364,7 @@ int pt_test_zlib(void)
     unsigned long ad = adler32_(1, (const unsigned char *)"Wikipedia", 9);
     pt_log("  zlibVersion() = \"%s\"", zver());
     if (c == 0xcbf43926UL && ad == 0x11e60398UL)
-        PASS("crc32 = %#lx, adler32 = %#lx (Arch's code, native)", c, ad);
+        PASS("crc32 = %#lx, adler32 = %#lx (Ubuntu's code, native)", c, ad);
     else
         bad = FAILED("crc32 %#lx (want 0xcbf43926), adler32 %#lx (want 0x11e60398)", c, ad);
 

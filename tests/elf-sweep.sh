@@ -17,7 +17,7 @@
 #
 #   tests/elf-sweep.sh [image]     (default build/rootfs-full.lximg)
 #
-#   AO_BIN=path    the loader (default build/host/arch-ounce-host)
+#   AO_BIN=path    the loader (default build/host/ubuntu-ounce-host)
 #   AO_JOBS=N      loaders at once (default 8)
 #
 # First trapfarm.S, built with the NDK twice (with a gap after its code,
@@ -29,10 +29,10 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=${AO_ROOT:-$HERE/..}
-[ -f "$ROOT/build/rootfs-full.lximg" ] || ROOT=/home/desktop/Documents/arch-ounce
+[ -f "$ROOT/build/rootfs-full.lximg" ] || ROOT=/home/desktop/Documents/ubuntu-ounce
 cd "$ROOT"
 IMG=${1:-build/rootfs-full.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 T=$(mktemp -d "${TMPDIR:-/tmp}/elf-sweep.XXXXXX") || exit 1
 trap 'rm -rf "$T"' EXIT
 rc=0

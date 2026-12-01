@@ -2,7 +2,7 @@
 # The input devices on the PC (loader/src/input.c, evdev.c, evdev_sys.c),
 # driven through the test hooks that stand in for hid (input_host.c):
 #
-#   AO_BIN=build/host-NAME/arch-ounce-host tests/input-test.sh [image]
+#   AO_BIN=build/host-NAME/ubuntu-ounce-host tests/input-test.sh [image]
 #
 # The image needs X and xev: build/rootfs-full.lximg (rootfs/packages-full.txt),
 # or any image made from packages-x11.txt; with xorg-xinput and evtest in it
@@ -36,7 +36,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=${AO_ROOT:-$HERE/..}
 cd "$ROOT"
 IMG=${1:-build/rootfs-full.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 T=$(mktemp -d "${TMPDIR:-/tmp}/input-test.XXXXXX") || exit 1
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$T"' EXIT
 PORT=${PORT:-$((25000 + $$ % 1000))}
@@ -181,7 +181,7 @@ for c in sys.argv[1].replace("\\n", "\n"):
 ' "$1" >&3
 }
 
-check "a prompt on VT 1" wait_screen 'root@alarm' 90
+check "a prompt on VT 1" wait_screen 'root@ubuntu' 90
 usbtype 'echo usb-keyboard\n'
 check "the USB keyboard types into VT 1's shell" wait_screen '^usb-keyboard$' 20
 usbtype 'echo Shift-Works\n'
@@ -282,7 +282,7 @@ check "a button held while the program closes its gamepad does not type" wait_sc
 if [ "$HAVE_EVTEST" = 1 ]; then
     say 'text evtest < /dev/null 2>&1 | grep -E "^/dev/input/event"\n'
     check "evtest lists the gamepad" wait_screen '^/dev/input/event3:[[:space:]]+Nintendo Switch Pro Controller$' 30
-    check "evtest lists the keyboard" wait_screen '^/dev/input/event0:[[:space:]]+arch-ounce keyboard$' 5
+    check "evtest lists the keyboard" wait_screen '^/dev/input/event0:[[:space:]]+ubuntu-ounce keyboard$' 5
 else
     echo "skip  evtest lists the devices (this image has no evtest)"
 fi
@@ -299,7 +299,7 @@ exec 3>&-
 : >"$T/xin"
 cat >"$T/guest.sh" <<'EOF'
 export DISPLAY=:0
-. /etc/profile.d/x11-arch-ounce.sh
+. /etc/profile.d/x11-ubuntu-ounce.sh
 /usr/lib/Xorg :0 vt7 -nolisten tcp -dumbSched -noreset -logfile /tmp/Xorg.0.log > /tmp/xorg.out 2>&1 &
 i=0
 while [ ! -S /tmp/.X11-unix/X0 ] && [ $i -lt 600 ]; do sleep 0.5; i=$((i + 1)); done

@@ -1,7 +1,8 @@
 # User accounts: milestone 1's shell and base tools, then what "useradd",
-# "passwd", "su", "login" and "sudo" need (shadow, PAM with Arch's pambase
-# configuration, sudo). util-linux (su, login, runuser) is already in m1.
-filesystem
+# "passwd", "su", "sudo" and "login" need (the passwd and login programs,
+# PAM with its modules, sudo). util-linux (su, login, runuser) is already
+# in m1.
+base-files
 bash
 coreutils
 grep
@@ -10,15 +11,15 @@ gawk
 findutils
 diffutils
 less
-which
-procps-ng
+procps
 util-linux
 tar
 gzip
-xz
+xz-utils
 file
 nano
-shadow
-pam
-pambase
+passwd
+login
+libpam-modules
+libpam-runtime
 sudo

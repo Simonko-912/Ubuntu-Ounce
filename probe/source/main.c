@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: MIT
  *
- * arch-ounce-probe: checks on the console that Linux aarch64 ELF images can be
- * mapped and run natively under kaiHEN, the way the arch-ounce loader will
- * run Arch Linux ARM's programs (ptests.c lists the steps).
+ * ubuntu-ounce-probe: checks on the console that Linux aarch64 ELF images can be
+ * mapped and run natively under kaiHEN, the way the ubuntu-ounce loader will
+ * run Ubuntu's programs (ptests.c lists the steps).
  *
- * Log: sdmc:/switch/arch-ounce/probe.log (each line written through).
+ * Log: sdmc:/switch/ubuntu-ounce/probe.log (each line written through).
  * Before each step that could end the game process, the step is written to
- * sdmc:/switch/arch-ounce/probe-step.txt; the next launch reports it.
+ * sdmc:/switch/ubuntu-ounce/probe-step.txt; the next launch reports it.
  */
 #include <switch.h>
 #include <kaihen.h>
@@ -24,7 +24,7 @@
 #include "ao_ctx.h"
 #include "ptests.h"
 
-#define DIR_ "sdmc:/switch/arch-ounce"
+#define DIR_ "sdmc:/switch/ubuntu-ounce"
 #define LOG_PATH DIR_ "/probe.log"
 #define STEP_PATH DIR_ "/probe-step.txt"
 #define VERSION "0.1.0"
@@ -120,8 +120,8 @@ static const test g_tests[] = {
     {"1 synthetic: code and data side by side in the stack region", pt_test_synthetic},
     {"2 region: permissions on stack-region data", pt_test_region_perm},
     {"3 payload: a linked library and its patched instructions", pt_test_payload},
-    {"4 zlib: Arch Linux ARM's libz.so.1, natively", pt_test_zlib},
-    {"5 glibc: Arch's ld.so and libc.so.6 mapped", pt_test_glibc_map},
+    {"4 zlib: Ubuntu's libz.so.1, natively", pt_test_zlib},
+    {"5 glibc: Ubuntu's ld.so and libc.so.6 mapped", pt_test_glibc_map},
     {"6 scale: 256 images", pt_test_scale},
 };
 
@@ -188,7 +188,7 @@ int main(int argc, char **argv)
         last[strcspn(last, "\n")] = 0;
     }
     g_log = fopen(LOG_PATH, "a");
-    pt_log("=== arch-ounce-probe " VERSION " (devkit: %s)", ARCHOUNCE_DEVKIT);
+    pt_log("=== ubuntu-ounce-probe " VERSION " (devkit: %s)", ARCHOUNCE_DEVKIT);
     if (last[0])
         pt_log("!!! the previous launch ended during: %s", last);
 

@@ -957,7 +957,7 @@ static void csi_dispatch(vt *v, uint8_t f)
         if (f == 'c' && !in0)
             reply(v, "\033[>1;10;0c");
         else if (f == 'q' && !in0)
-            reply(v, "\033P>|arch-ounce vt 1.0\033\\");
+            reply(v, "\033P>|ubuntu-ounce vt 1.0\033\\");
         return;
     }
     if (v->prefix)

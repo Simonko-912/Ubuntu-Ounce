@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT
  *
- * The ABI between arch-ounce's loader and the guest Vulkan driver,
+ * The ABI between ubuntu-ounce's loader and the guest Vulkan driver,
  * /usr/lib/libvulkan_ounce.so. The loader (loader/src/sys.c,
  * loader/src/gpu_nx.c) and the driver (gpu/icd/icd.c) both include it.
  * Plain C, nothing beyond stdint.
@@ -9,12 +9,12 @@
  *   x8 = AO_NR_HOSTCALL, x0 = op, x1 = iface, x2 = abi,
  *   x3 = the guest address of a u64 that receives the table's address
  * (for AO_HC_INFO: x2 = a buffer, x3 = its length). Linux, qemu-user and an
- * arch-ounce without a GPU answer -ENOSYS, so the driver can always ask.
+ * ubuntu-ounce without a GPU answer -ENOSYS, so the driver can always ask.
  *
  * Results: 0 (QUERY: the host's ABI; INFO: the text's length), or
  *   -ENOSYS  no GPU here: the PC build, an NRO built with AO_GPU=0, gpu=0
- *            in arch-ounce.cfg, or an iface the host does not have
- *   -ENODEV  OunceVK did not open the GPU (INFO and arch-ounce.log say why)
+ *            in ubuntu-ounce.cfg, or an iface the host does not have
+ *   -ENODEV  OunceVK did not open the GPU (INFO and ubuntu-ounce.log say why)
  *   -EPROTO  the driver was built for another ABI
  *   -EFAULT  x3 does not point at writable memory
  *   -EPERM   a fork child that has not called execve yet (it shares its
@@ -80,7 +80,7 @@ struct ao_vk_host {
     /* vk_icdGetPhysicalDeviceProcAddr's answer: physical-device commands
      * only, NULL for any other name. instance may be NULL. */
     void *(*get_physical_device_proc_addr)(void *instance, const char *name);
-    /* One line into arch-ounce.log, as "gpu[pid]: msg". */
+    /* One line into ubuntu-ounce.log, as "gpu[pid]: msg". */
     void (*log)(const char *msg);
     /* G2 (VK_KHR_display); NULL before. */
     int (*display_info)(struct ao_display_info *out);

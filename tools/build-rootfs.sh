@@ -3,8 +3,8 @@
 #
 #   tools/build-rootfs.sh rootfs/packages-m1.txt build/rootfs-m1.lximg
 #
-# The packages (with their dependencies) come verified from Arch Linux ARM
-# (tools/alarm_fetch.py); rootfs/overlay/ is laid over them, then
+# The packages (with their dependencies) come verified from Ubuntu
+# (tools/apt_fetch.py); rootfs/overlay/ is laid over them, then
 # rootfs/overlay-NAME/ when the list is rootfs/packages-NAME.txt and that
 # directory exists (packages-x11.txt: overlay-x11/, X's configuration), and
 # rootfs/overlay-OTHER/ for each "#overlay OTHER" line in the list. After
@@ -17,7 +17,7 @@
 # Then pacman's install hooks run in the image under the PC loader, and what
 # they make (the MIME database, GLib's, GTK's and fontconfig's caches...) is
 # laid over it: tools/run-hooks.py, a line per hook. AO_BIN names the loader
-# (default build/host/arch-ounce-host), AO_HOOK_LIMIT each hook's time limit
+# (default build/host/ubuntu-ounce-host), AO_HOOK_LIMIT each hook's time limit
 # in seconds (300). A hook that fails is reported and the build goes on, but
 # hooks that cannot run at all (no qemu-aarch64, no loader, or an image
 # without bash, coreutils, findutils, tar and util-linux) or whose work
@@ -55,7 +55,7 @@ for o in $named; do
         exit 1
     fi
 done
-python3 -I tools/alarm_fetch.py --manifest "$tmp.manifest.json" $pkgs >/dev/null
+python3 -I tools/apt_fetch.py --manifest "$tmp.manifest.json" $pkgs >/dev/null
 extra=""
 for o in "$name" $named; do
     for d in "rootfs/overlay-$o" "build/overlay-$o"; do

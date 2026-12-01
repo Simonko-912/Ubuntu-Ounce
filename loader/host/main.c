@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: MIT
  *
- * arch-ounce on the PC: runs an Arch Linux ARM program from an lximg root
+ * ubuntu-ounce on the PC: runs an Ubuntu program from an lximg root
  * file system the way the console will, under qemu-aarch64.
  *
- *   qemu-aarch64 build/host/arch-ounce-host [-t] rootfs.lximg /usr/bin/bash [args...]
+ *   qemu-aarch64 build/host/ubuntu-ounce-host [-t] rootfs.lximg /usr/bin/bash [args...]
  *
  *   -t        log every system call
  *   -p PORT   the terminal is a TCP server on PORT (as on the console)
@@ -124,7 +124,7 @@ __attribute__((no_stack_protector)) static void on_crash(int sig, siginfo_t *si,
     /* From here the loader's code may run. */
     ucontext_t *uc = ucv;
     g_cl = 0;
-    cl_str("\n[arch-ounce] the loader died: signal ");
+    cl_str("\n[ubuntu-ounce] the loader died: signal ");
     cl_num((uint64_t)sig, 0);
     cl_str(" at pc ");
     cl_num(uc ? uc->uc_mcontext.pc : 0, 1);
@@ -152,7 +152,7 @@ __attribute__((no_stack_protector)) static void on_crash(int sig, siginfo_t *si,
     ao_image *img = m && uc ? mm_image_at(m, uc->uc_mcontext.pc) : NULL;
     if (img) {
         g_cl = 0;
-        cl_str("[arch-ounce] the pc is in ");
+        cl_str("[ubuntu-ounce] the pc is in ");
         cl_str(img->name);
         cl_str(" at ");
         cl_num(uc->uc_mcontext.pc - img->base, 1);
@@ -202,14 +202,14 @@ static kjob g_kill_job = {kill_round, NULL, 0};
  * what is left, then the final save. 0, or 3 if programs were left. */
 static int host_quit(void)
 {
-    fprintf(stderr, "[arch-ounce] quit (the + menu)\n");
+    fprintf(stderr, "[ubuntu-ounce] quit (the + menu)\n");
     quit_save_terminal(NULL, NULL);
     int left = quit_programs(QUIT_GRACE_NS, NULL, NULL);
     if (left < 0) {
         /* k_lock never came (a call keeps it): the console waits for it,
          * its screen going on (nx/main.c's shutdown_all); the PC's process
          * may end with that call in it, without the final save. */
-        fprintf(stderr, "[arch-ounce] quit: a call keeps the kernel lock: leaving without the final save\n");
+        fprintf(stderr, "[ubuntu-ounce] quit: a call keeps the kernel lock: leaving without the final save\n");
         return 3;
     }
     for (uint64_t end = k_now_ns() + 3000000000ULL; left;) {
@@ -224,7 +224,7 @@ static int host_quit(void)
     persist_sync(1);
     ao_unlock(&k_lock);
     k_shutdown_run();
-    fprintf(stderr, "[arch-ounce] quit: %d program(s) left\n", left);
+    fprintf(stderr, "[ubuntu-ounce] quit: %d program(s) left\n", left);
     return left ? 3 : 0;
 }
 
@@ -266,14 +266,14 @@ int main(int argc, char **argv)
             fprintf(stderr, "cannot listen on port %d\n", port);
             return 1;
         }
-        fprintf(stderr, "[arch-ounce] terminal on TCP port %d (telnet localhost %d)\n", port, port);
+        fprintf(stderr, "[ubuntu-ounce] terminal on TCP port %d (telnet localhost %d)\n", port, port);
     }
     const char *term = getenv("TERM");
     char termvar[128];
     snprintf(termvar, sizeof(termvar), "TERM=%s", term ? term : "xterm-256color");
     /* As the console's (nx/main.c, which says why GLIBC_TUNABLES). */
     char *envp[] = {"PATH=/usr/local/sbin:/usr/local/bin:/usr/bin", "HOME=/root", "USER=root", "LOGNAME=root",
-                    "SHELL=/usr/bin/bash", termvar, "LANG=C.UTF-8", "HOSTNAME=alarm",
+                    "SHELL=/usr/bin/bash", termvar, "LANG=C.UTF-8", "HOSTNAME=ubuntu",
                     "GLIBC_TUNABLES=glibc.malloc.arena_max=1", NULL};
     /* With VT 1 (a test's screen), the last session's, as on the console. */
     if (lterm_host_wanted()) {
@@ -293,7 +293,7 @@ int main(int argc, char **argv)
          * code (the console pauses those; the PC cannot). */
         if (getenv("AO_QUIT_FREEZE")) {
             ao_lock(&k_lock);
-            fprintf(stderr, "[arch-ounce] freeze: what the programs were doing:\n");
+            fprintf(stderr, "[ubuntu-ounce] freeze: what the programs were doing:\n");
             k_report_stuck();
             k_frozen = 1;
             ao_unlock(&k_lock);
@@ -315,7 +315,7 @@ int main(int argc, char **argv)
             ao_lock(&k_lock);
             k_report_stuck();
             ao_unlock(&k_lock);
-            fprintf(stderr, "[arch-ounce] freeze: %d thread(s) left running their own code\n", live);
+            fprintf(stderr, "[ubuntu-ounce] freeze: %d thread(s) left running their own code\n", live);
             return live ? 4 : 0;
         }
         uint64_t end = k_now_ns() + 3000000000ULL;
@@ -333,11 +333,11 @@ int main(int argc, char **argv)
         ao_lock(&k_lock);
         for (task *t = k_tasks; t; t = t->next)
             if (t->state == TASK_RUNNING)
-                fprintf(stderr, "[arch-ounce] still running: pid %d (%s) threads %d pending %#llx fork_parent %d\n", t->pid,
+                fprintf(stderr, "[ubuntu-ounce] still running: pid %d (%s) threads %d pending %#llx fork_parent %d\n", t->pid,
                         t->comm, t->nthreads, (unsigned long long)t->sigpending,
                         t->fork_parent ? t->fork_parent->pid : 0);
         ao_unlock(&k_lock);
-        fprintf(stderr, "[arch-ounce] quit: %d program(s) left\n", left);
+        fprintf(stderr, "[ubuntu-ounce] quit: %d program(s) left\n", left);
         return left ? 3 : 0;
     }
     /* pid 1's end, or the + menu's Quit: k_lock only tried, and no wait on
@@ -363,7 +363,7 @@ int main(int argc, char **argv)
     ao_unlock(&k_lock);
     k_shutdown_run();
     if (status & 0x7f) {
-        fprintf(stderr, "[arch-ounce] pid 1 ended by signal %d\n", status & 0x7f);
+        fprintf(stderr, "[ubuntu-ounce] pid 1 ended by signal %d\n", status & 0x7f);
         return 128 + (status & 0x7f);
     }
     return (status >> 8) & 0xff;

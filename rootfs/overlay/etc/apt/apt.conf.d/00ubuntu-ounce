@@ -1,0 +1,21 @@
+# ubuntu-ounce: apt for a root that never runs systemd.
+#
+# APT::Sandbox is off on purpose: the image has no _apt user (install-time
+# systemd-sysusers does not run when the image is built), the loader has no
+# Landlock or seccomp, and its fork runs the child before the parent, so
+# apt downloads in its own process.
+APT::Sandbox::User "root";
+
+# No recommends by default: an image built from packages-*.txt lists what it
+# wants, and recommends pull hundreds of MB of fonts and themes through
+# every apt-get install.
+APT::Install-Recommends "false";
+APT::Install-Suggests "false";
+
+# The console's network is slow to start; do not retry a timed-out mirror
+# four times before answering.
+Acquire::Retries "2";
+Acquire::http::Timeout "30";
+
+# Colors when the terminal has one.
+APT::Color "1";

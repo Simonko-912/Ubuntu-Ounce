@@ -23,9 +23,9 @@ set -u
 cd "$(dirname "$0")/.."
 # (A copy of this file kept outside tests/ finds the project through
 # AO_ROOT.)
-[ -f build/rootfs-m1.lximg ] || cd "${AO_ROOT:-/home/desktop/Documents/arch-ounce}" || exit 2
+[ -f build/rootfs-m1.lximg ] || cd "${AO_ROOT:-/home/desktop/Documents/ubuntu-ounce}" || exit 2
 IMG=${1:-build/rootfs-m1.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 W=build/storage-quit-test
 pass=0
 fail=0

@@ -3,13 +3,13 @@
  * Tests of the terminal emulator (loader/src/vt.c) on the PC:
  *
  *   cc -O2 -Wall -Iloader/src -o build/vt-test tests/vt-test.c loader/src/vt.c loader/src/vt_font.c
- *   build/vt-test [tests/vt-data]        (from the arch-ounce directory)
+ *   build/vt-test [tests/vt-data]        (from the ubuntu-ounce directory)
  *
  * Escape sequences one by one, the replies, the keys, the log lines, the
  * renderer (drawing only what changed must give the same pixels as drawing
  * everything), and real programs' output (tests/vt-data's captures, made
  * with tests/vt-capture.py: bash's prompt and ls --color, nano, less and
- * top from the arch-ounce rootfs, fastfetch's logo and colors, an ncurses
+ * top from the ubuntu-ounce rootfs, fastfetch's logo and colors, an ncurses
  * screen shaped like htop's).
  */
 #include "display.h"
@@ -582,7 +582,7 @@ static void test_bash_ls(void)
     vt *v = vt_new(120, 40, 100);
     vt_write(v, buf, len);
     CHECK(no_residue(v, "bash"), "bash's prompt and ls: nothing leaks");
-    int r = find_row(v, "[root@alarm /]# ls --color=auto /usr /etc/ld.so.conf /usr/bin/bash");
+    int r = find_row(v, "[root@ubuntu /]# ls --color=auto /usr /etc/ld.so.conf /usr/bin/bash");
     CHECK(r >= 0, "the prompt and the command");
     int l = find_row(v, "bin  include  lib  local  sbin  share  src");
     CHECK(l >= 0, "ls's line");
@@ -609,10 +609,10 @@ static void test_nano(void)
     vt_write(v, buf, cut);
     CHECK(vt_modes(v) & VT_MODE_ALTSCREEN, "nano: the alternate screen");
     CHECK(no_residue(v, "nano"), "nano: nothing leaks");
-    CHECK(!strncmp(row(v, 0), "  GNU nano 9.3", 14) && strstr(row(v, 0), "/etc/os-release"), "nano's title: %s",
+    CHECK(!strncmp(row(v, 0), "  GNU nano 8.7.1", 14) && strstr(row(v, 0), "/etc/os-release"), "nano's title: %s",
           row(v, 0));
     CHECK(attr_at(v, 0, 2) & VT_ATTR_REVERSE, "the title bar in reverse");
-    CHECK(!strcmp(row(v, 1), "NAME=\"Arch Linux ARM\""), "the file");
+    CHECK(!strcmp(row(v, 1), "NAME=\"Ubuntu\""), "the file");
     CHECK(!strncmp(row(v, 38), "^G Help", 7) && (attr_at(v, 38, 0) & VT_ATTR_REVERSE), "the shortcuts: %s",
           row(v, 38));
     CHECK(strstr(row(v, 39), "^X Exit") != NULL, "^X Exit");
@@ -635,7 +635,7 @@ static void test_less(void)
     CHECK(no_residue(v, "less"), "less: nothing leaks");
     CHECK(!strcmp(row(v, 39), "/etc/os-release (END)") && (attr_at(v, 39, 0) & VT_ATTR_REVERSE),
           "less's prompt: %s", row(v, 39));
-    CHECK(!strcmp(row(v, 28), "NAME=\"Arch Linux ARM\""), "the file above it: %s", row(v, 28));
+    CHECK(!strcmp(row(v, 28), "NAME=\"Ubuntu\""), "the file above it: %s", row(v, 28));
     CHECK(vt_modes(v) & VT_MODE_APPCURSOR, "less asked for application cursor keys");
     vt_write(v, buf + cut, len - cut);
     CHECK(!(vt_modes(v) & (VT_MODE_ALTSCREEN | VT_MODE_APPCURSOR)), "and gave them back");

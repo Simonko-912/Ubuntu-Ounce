@@ -186,7 +186,7 @@ static size_t ring_text(const kt_ent *ring, uint64_t seq, const char *threads, c
     if (!cap)
         return 0;
     buf[0] = 0;
-    ADD("arch-ounce flight recorder, call %llu: the last %u system calls, oldest first (seconds since the first; "
+    ADD("ubuntu-ounce flight recorder, call %llu: the last %u system calls, oldest first (seconds since the first; "
         "... = still in it), then every live guest thread.\n",
         (unsigned long long)seq, KT_N);
     uint64_t first = seq > KT_N ? seq - KT_N + 1 : 1;

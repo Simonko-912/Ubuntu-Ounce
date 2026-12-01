@@ -10,7 +10,7 @@ everything COMMAND printed to OUT until it exits (or 30 s pass). Where a
 key was typed, OUT gets the marker MARK (C0 controls a terminal ignores),
 so that a test can look at the screen as it was before the key.
 
-The data in tests/vt-data came from the arch-ounce rootfs (hostname alarm,
+The data in tests/vt-data came from the ubuntu-ounce rootfs (hostname ubuntu,
 user root) under the PC loader, and from the build PC for fastfetch's
 logo and color blocks only (--structure Colors) and an ncurses screen
 drawn by this file (--htop-like), so they hold nothing of the PC's.

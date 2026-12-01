@@ -521,7 +521,7 @@ class Sweep:
                       file=sys.stderr, flush=True)
 
     def classify(self, lines, status):
-        refused = [l for l in lines if l.startswith("[arch-ounce] ") and
+        refused = [l for l in lines if l.startswith("[ubuntu-ounce] ") and
                    l[13:].startswith(REFUSED) and not any(n in l for n in NOT_REFUSED)]
         return ("FAIL", refused) if refused else ("ok", [])
 
@@ -590,7 +590,7 @@ class Sweep:
             # The loader ended in the middle of a file: a fault (the flight
             # recorder's report is in its last lines) or a quit.
             p.wait()
-            if any("in its own code)" in l or l.startswith("[arch-ounce] the pc is in /") for l in cur or []):
+            if any("in its own code)" in l or l.startswith("[ubuntu-ounce] the pc is in /") for l in cur or []):
                 with self.lock:
                     self.guest_fault.add(batch[pos][0])
             self.record(batch[pos][0], "CRASH", p.returncode, (cur or [])[-40:])
@@ -616,7 +616,7 @@ def cmd_run(argv):
     import threading
     ap = argparse.ArgumentParser(prog="elf_sweep.py run", description="every ELF file of IMAGE mapped under the PC loader")
     ap.add_argument("image")
-    ap.add_argument("--bin", default="build/host/arch-ounce-host", help="the PC loader")
+    ap.add_argument("--bin", default="build/host/ubuntu-ounce-host", help="the PC loader")
     ap.add_argument("--jobs", type=int, default=8, help="loaders at once")
     ap.add_argument("--timeout", type=float, default=180, help="seconds one file may take")
     ap.add_argument("--batch", type=int, default=40, help="files per loader run")

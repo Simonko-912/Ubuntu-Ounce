@@ -1,12 +1,12 @@
-# Everything so far in one image: the shell and tools (m1), pacman with its
+# Everything so far in one image: the shell and tools (m1), apt with its
 # keyring, the CA certificates and the network tools (m2), users and sudo
 # (accounts), X with twm, fluxbox, xterm and GTK 3's demos (x11), fastfetch,
 # and Vulkan: the Khronos loader and vulkaninfo, with the guest driver for
 # the console's GPU (build/overlay-gpu: run gpu/build.sh first; it works
-# with gpu=1 in arch-ounce.cfg).
+# with gpu=1 in ubuntu-ounce.cfg).
 #overlay x11
 #overlay gpu
-filesystem
+base-files
 bash
 coreutils
 grep
@@ -15,43 +15,41 @@ gawk
 findutils
 diffutils
 less
-which
-procps-ng
+procps
 util-linux
 tar
 gzip
-xz
+xz-utils
 file
 nano
-pacman
-archlinuxarm-keyring
+apt
+apt-utils
+ubuntu-keyring
 ca-certificates
 iproute2
-iputils
+iputils-ping
 net-tools
-shadow
-pam
-pambase
+passwd
+login
+libpam-modules
+libpam-runtime
 sudo
-xorg-server
-xf86-video-fbdev
-xf86-input-evdev
-xorg-xinit
-xorg-xauth
+xserver-xorg
+xserver-xorg-video-fbdev
+xserver-xorg-input-evdev
+xinit
+xauth
 xterm
-xorg-twm
+twm
 fluxbox
-xorg-xsetroot
-xorg-xclock
-xorg-xdpyinfo
-xorg-xev
-# The input devices (tests/input-test.sh): what X makes of them, and the
-# evdev nodes themselves (the gamepads, /dev/input/event3 and up).
-xorg-xinput
+# xsetroot, xset (x11-xserver-utils); xdpyinfo, xev, xwininfo, xwd
+# (x11-utils); xclock (x11-apps); xinput.
+x11-xserver-utils
+x11-utils
+x11-apps
+xinput
 evtest
-xorg-xwininfo
-xorg-xwd
-gtk3-demos
+gtk-3-examples
 fastfetch
-vulkan-icd-loader
+libvulkan1
 vulkan-tools

@@ -9,7 +9,7 @@
 
 /* ---- configuration, set by the platform's main before vfs_init ---------- */
 /* Where saved changes to the root file system live (console:
- * "sdmc:/switch/arch-ounce/state"); NULL: nothing is saved. */
+ * "sdmc:/switch/ubuntu-ounce/state"); NULL: nothing is saved. */
 extern const char *k_state_dir;
 /* A host directory mounted at /mnt/sd (console: "sdmc:/"); NULL: none. */
 extern const char *k_hostfs_dir;
@@ -71,7 +71,7 @@ void gpu_mm_destroy(mm *m);
 int  gpu_is_open(void);
 /* 1 when this build has the GPU (OunceVK linked in). */
 int  gpu_built_in(void);
-/* nx/main.c, after k_init: gpu=1 in arch-ounce.cfg (enabled), whether to
+/* nx/main.c, after k_init: gpu=1 in ubuntu-ounce.cfg (enabled), whether to
  * open the GPU now rather than at the first hostcall (gpu_fb=0), the app's
  * folder (Mesa's messages go to mesa.log there), the gpu_env= lines
  * (NAME=VALUE, NULL-terminated) to set before OunceVK starts, and

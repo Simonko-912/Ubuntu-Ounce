@@ -2065,7 +2065,7 @@ void k_signal_task_exit(task *t)
  * confirm first (design:signals console_unknowns): that kaiHEN unmaps and
  * maps again one page of a larger code mapping, and that
  * svcGetThreadContext3 gives a paused thread's next instruction. Until
- * then it is off unless arch-ounce.cfg says signal_inject=1. Off, a thread
+ * then it is off unless ubuntu-ounce.cfg says signal_inject=1. Off, a thread
  * takes its signals at its next system call, a program that makes no call
  * (a busy loop) ends only at the quit, and no code is written while a
  * program runs at all: a handler's return to a pc of its own choosing is a
@@ -2420,7 +2420,7 @@ void k_signal_init(void)
 #ifndef AO_HOST
     /* (The console's log says which: a busy loop's Ctrl-C depends on it.) */
     klog("signals: asynchronous delivery (trap injection) %s",
-         g_inject ? "on (signal_inject=1)" : "off (signal_inject=1 in arch-ounce.cfg turns it on)");
+         g_inject ? "on (signal_inject=1)" : "off (signal_inject=1 in ubuntu-ounce.cfg turns it on)");
 #endif
     g_ready = 1;
     kplat_service_thread(service, NULL);

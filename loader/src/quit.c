@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT
  *
- * Leaving arch-ounce gracefully, and VT 1's resume at the next start
+ * Leaving ubuntu-ounce gracefully, and VT 1's resume at the next start
  * (input.h). Both platforms: the console's main runs it after the + menu's
  * Quit and save (or when the system closes the app), the PC's host main
  * after the menu's Quit (tests).
@@ -32,7 +32,7 @@
  * box whether to show the last session's terminal again (resume_terminal=1,
  * the default; 2 shows it without asking, 0 never keeps one). Unanswered
  * for ASK_FOR_NS, it is shown. Shown: the saved text goes into VT 1, then a
- * line that says arch-ounce restarted and the programs from last time were
+ * line that says ubuntu-ounce restarted and the programs from last time were
  * closed, and the first shell starts in the saved directory (init.c's
  * k_init_cwd). Either way the file is renamed terminal.resume.old: a
  * session that ends without a quit (a crash) brings no older screen back.
@@ -48,7 +48,7 @@
 #include <string.h>
 
 #define RESUME_FILE "terminal.resume"
-#define RESUME_MAGIC "arch-ounce terminal 1\n"
+#define RESUME_MAGIC "ubuntu-ounce terminal 1\n"
 #define RESUME_MAX (8u << 20)           /* a saved screen this big is not one of ours */
 #define HUP_WAIT_NS 500000000ULL        /* the hang-up alone, before SIGTERM */
 #define LOCK_FOR_CWD_NS 1000000000ULL   /* k_lock, for the shell's directory */
@@ -282,7 +282,7 @@ void quit_resume_boot(void (*frame)(void *), void *arg)
             k_init_cwd = cwd;
         g_resumed = 1;
         char line[K_PATH_MAX + 128];
-        snprintf(line, sizeof(line), "arch-ounce restarted: the programs from last time were closed.%s%s",
+        snprintf(line, sizeof(line), "ubuntu-ounce restarted: the programs from last time were closed.%s%s",
                  cwd[0] == '/' ? " The shell starts in " : "", cwd[0] == '/' ? cwd : "");
         lterm_log(line);
     } else {
@@ -297,5 +297,5 @@ void quit_resume_boot(void (*frame)(void *), void *arg)
 void quit_resume_notice(void)
 {
     if (g_resumed)
-        klog("resume: VT 1 shows the last session's screen (resume_terminal=0 in arch-ounce.cfg turns this off)");
+        klog("resume: VT 1 shows the last session's screen (resume_terminal=0 in ubuntu-ounce.cfg turns this off)");
 }

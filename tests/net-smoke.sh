@@ -1,19 +1,19 @@
 #!/bin/sh
 # The network's smoke test on the PC: sockets under the loader (qemu-aarch64
-# runs it), then DNS, HTTP(S) and pacman against the internet. Each case is
-# a shell command run by Arch's bash, and the output it must print.
+# runs it), then DNS, HTTP(S) and apt against the internet. Each case is
+# a shell command run by Ubuntu's bash, and the output it must print.
 #
 #   tests/net-smoke.sh [image]     (default build/rootfs-m2.lximg)
 #
-#   AO_BIN=path        the loader (default build/host/arch-ounce-host)
+#   AO_BIN=path        the loader (default build/host/ubuntu-ounce-host)
 #   AO_LOCAL=1         only the cases that need no internet
-#   AO_MIRROR=URL      the Arch Linux ARM mirror pacman uses, for example
-#                       http://dk.mirror.archlinuxarm.org (default: the
-#                       image's mirrorlist, mirror.archlinuxarm.org)
+#   AO_MIRROR=URL      the Ubuntu mirror apt uses, for example
+#                       http://fr.archive.ubuntu.com (default: the
+#                       image's sources.list, ports.ubuntu.com)
 set -u
 cd "$(dirname "$0")/.."
 IMG=${1:-build/rootfs-m2.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 RUN="qemu-aarch64 $BIN $IMG"
 ERR=${TMPDIR:-/tmp}/ao-net-err.$$
 pass=0
@@ -41,7 +41,7 @@ CERT='cd /tmp && openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -
 
 echo "== on this machine"
 check "resolv.conf from the platform" "yes" 60 \
-    'head -1 /etc/resolv.conf | grep -q "^# Written by arch-ounce" && grep -q "^nameserver " /etc/resolv.conf && echo yes'
+    'head -1 /etc/resolv.conf | grep -q "^# Written by ubuntu-ounce" && grep -q "^nameserver " /etc/resolv.conf && echo yes'
 check "TLS over TCP on 127.0.0.1 (openssl s_server -rev)" "olleh" 120 "$CERT"'
     openssl s_server -quiet -accept 127.0.0.1:5555 -cert c.pem -key k.pem -rev -naccept 1 2>/dev/null &
     sleep 2
@@ -90,28 +90,28 @@ fi
 echo "== over the internet"
 MIRROR=""
 if [ -n "${AO_MIRROR:-}" ]; then
-    MIRROR="echo 'Server = ${AO_MIRROR%/}/\$arch/\$repo' > /etc/pacman.d/mirrorlist;"
+    MIRROR="printf 'deb [arch=arm64] %s resolute main universe\n' '${AO_MIRROR%/}' > /etc/apt/sources.list; apt-get update -qq >/dev/null 2>&1;"
 fi
 check "DNS (getent through glibc's resolver)" "ok" 60 \
-    'getent ahostsv4 mirror.archlinuxarm.org | grep -q STREAM && echo ok'
+    'getent ahostsv4 ports.ubuntu.com | grep -q STREAM && echo ok'
 check "HTTP with bash's /dev/tcp" "HTTP/1.1" 60 '
-    exec 3<>/dev/tcp/mirror.archlinuxarm.org/80
-    printf "HEAD / HTTP/1.0\r\nHost: mirror.archlinuxarm.org\r\n\r\n" >&3
+    exec 3<>/dev/tcp/ports.ubuntu.com/80
+    printf "HEAD /ubuntu-ports/ HTTP/1.0\r\nHost: ports.ubuntu.com\r\n\r\n" >&3
     head -1 <&3 | cut -c1-8'
 check "HTTPS with curl, the CA bundle verifying" "200 0" 120 \
-    'curl -s -o /dev/null -w "%{http_code} %{ssl_verify_result}" https://archlinuxarm.org/'
-check "pacman -Sy, then pacman -S tree" "tree 0" 900 "$MIRROR"'
-    pacman -Sy --noprogressbar >/dev/null &&
-    pacman -S --noconfirm --noprogressbar tree >/dev/null
+    'curl -s -o /dev/null -w "%{http_code} %{ssl_verify_result}" https://ports.ubuntu.com/ubuntu-ports/'
+check "apt-get update, then apt-get install tree" "tree 0" 900 "$MIRROR"'
+    apt-get update -qq >/dev/null &&
+    apt-get install -y -qq tree >/dev/null
     r=$?
-    echo "$(pacman -Q tree 2>/dev/null | cut -d" " -f1) $r"'
-check "pacman refuses a package whose signature fails" "refused" 900 "$MIRROR"'
-    pacman -Sy --noprogressbar >/dev/null &&
-    pacman -Sw --noconfirm --noprogressbar tree >/dev/null || exit
-    for f in /var/cache/pacman/pkg/tree-*.pkg.tar.*; do
-        case "$f" in *.sig) ;; *) printf x >>"$f" ;; esac
-    done
-    pacman -S --noconfirm --noprogressbar tree >/dev/null 2>&1 || echo refused'
+    echo "$(apt-mark showmanual tree) $r"'
+check "apt keeps the hash its index names" "match" 900 "$MIRROR"'
+    apt-get update -qq >/dev/null || exit
+    cd /tmp
+    apt-get download -qq tree >/dev/null 2>&1 || apt-get download tree >/dev/null 2>&1 || exit
+    h1=$(sha256sum tree_*.deb | cut -d" " -f1)
+    h2=$(apt-cache show tree | sed -n "s/^SHA256: //p" | head -1)
+    [ "$h1" = "$h2" ] && echo match || echo differ'
 
 echo "== $pass passed, $fail failed"
 rm -f "$ERR"

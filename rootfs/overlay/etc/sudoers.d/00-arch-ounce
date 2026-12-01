@@ -1,4 +1,4 @@
-## arch-ounce: sudo runs the command itself (execve), instead of in a child
+## ubuntu-ounce: sudo runs the command itself (execve), instead of in a child
 ## process it waits for.
 ##
 ## - use_pty: the loader has no pseudo-terminals (/dev/ptmx) yet, and sudo

@@ -15,15 +15,15 @@
 #
 #   tests/jobctl-test.sh [image]     (default build/rootfs-m1.lximg)
 #
-#   AO_BIN=path    the loader (default build/host/arch-ounce-host)
+#   AO_BIN=path    the loader (default build/host/ubuntu-ounce-host)
 #   PORT=n         the terminal's port (default 23993; never the console's 2323)
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=${AO_ROOT:-$HERE/..}
-[ -f "$ROOT/build/rootfs-m1.lximg" ] || ROOT=/home/desktop/Documents/arch-ounce
+[ -f "$ROOT/build/rootfs-m1.lximg" ] || ROOT=/home/desktop/Documents/ubuntu-ounce
 cd "$ROOT"
 IMG=${1:-build/rootfs-m1.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 PORT=${PORT:-23993}
 T=$(mktemp -d "${TMPDIR:-/tmp}/jobctl.XXXXXX") || exit 1
 mkfifo "$T/vt-input"

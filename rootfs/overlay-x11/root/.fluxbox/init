@@ -1,4 +1,4 @@
-! arch-ounce: fluxbox's settings (the window manager startx starts). Its menu
+! ubuntu-ounce: fluxbox's settings (the window manager startx starts). Its menu
 ! opens with a tap (or a click) on the desktop.
 session.menuFile:	~/.fluxbox/menu
 session.keyFile:	~/.fluxbox/keys

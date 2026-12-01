@@ -1,7 +1,7 @@
 #!/bin/sh
-# Builds the guest side of the GPU (milestone G1): programs for Arch Linux
+# Builds the guest side of the GPU (milestone G1): programs for Ubuntu
 # ARM's glibc, made with the Android NDK's clang (--target=aarch64-linux-gnu)
-# against Arch's own glibc package, which is what the images run.
+# against Ubuntu's own glibc package, which is what the images run.
 #
 #   gpu/build.sh
 #
@@ -13,15 +13,15 @@
 #
 # tools/build-rootfs.sh lays build/overlay-gpu over an image whose package
 # list says "#overlay gpu" (rootfs/packages-full.txt). The SD card's route
-# needs no new image: copy build/gpu-sd/* to sdmc:/switch/arch-ounce/gpu/,
+# needs no new image: copy build/gpu-sd/* to sdmc:/switch/ubuntu-ounce/gpu/,
 # install the Khronos loader once (sudo pacman -S vulkan-icd-loader
 # vulkan-tools), and in each shell
-#   export VK_DRIVER_FILES=/mnt/sd/switch/arch-ounce/gpu/ounce_icd.json
+#   export VK_DRIVER_FILES=/mnt/sd/switch/ubuntu-ounce/gpu/ounce_icd.json
 # (that manifest names the driver beside it).
 #
 # Needs: an Android NDK (tools/ndk-env.sh), the devkit's Vulkan headers,
 # which OunceVK was built with (DEVKITPRO, default ~/devkitpro-20261117),
-# and bsdtar. Arch's glibc comes once through tools/alarm_fetch.py into
+# and bsdtar. Ubuntu's glibc comes once through tools/apt_fetch.py into
 # build/guest-sysroot (AO_MIRROR=URL: the mirror it fetches from).
 set -eu
 cd "$(dirname "$0")/.."
@@ -34,7 +34,7 @@ if [ ! -f "$VKINC/vulkan/vk_icd.h" ]; then
     exit 1
 fi
 
-# Arch's glibc: its headers, the libraries a program links with, and the
+# Ubuntu's glibc: its headers, the libraries a program links with, and the
 # start files; and the kernel's headers, which glibc's errno.h includes.
 # Made once; a new glibc package does not change the ABI the driver uses
 # (GLIBC_2.17, aarch64's first).
@@ -42,7 +42,7 @@ SYSROOT=build/guest-sysroot
 if [ ! -f "$SYSROOT/usr/lib/libc.so.6" ] || [ ! -f "$SYSROOT/usr/include/linux/errno.h" ]; then
     set -- --no-deps --manifest build/guest-sysroot.json glibc linux-api-headers
     [ -n "${AO_MIRROR:-}" ] && set -- --mirror "$AO_MIRROR" "$@"
-    python3 -I tools/alarm_fetch.py "$@" >/dev/null
+    python3 -I tools/apt_fetch.py "$@" >/dev/null
     rm -rf "$SYSROOT.part"
     mkdir -p "$SYSROOT.part"
     python3 -I -c 'import json, sys

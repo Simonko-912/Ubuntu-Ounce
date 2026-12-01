@@ -3,13 +3,13 @@
  * /dev/input/event0-2: Linux's input event devices (linux/input.h), fed by
  * the display's input for virtual terminal 7 (display.h):
  *
- *   event0  arch-ounce keyboard      every key below BTN_MISC (and KEY_OK..),
+ *   event0  ubuntu-ounce keyboard      every key below BTN_MISC (and KEY_OK..),
  *                                  LEDs, autorepeat; the software
  *                                  keyboard's text arrives as key presses
  *                                  (US layout, with Shift or Ctrl)
- *   event1  arch-ounce touchscreen   ABS_X/ABS_Y in screen pixels (the range
+ *   event1  ubuntu-ounce touchscreen   ABS_X/ABS_Y in screen pixels (the range
  *                                  is the screen's size), BTN_TOUCH
- *   event2  arch-ounce mouse         REL_X/REL_Y, wheels, five buttons
+ *   event2  ubuntu-ounce mouse         REL_X/REL_Y, wheels, five buttons
  *   event3-10  the controllers       one Linux gamepad per controller (the
  *                                  Joy-Con pair is one), as hid-nintendo
  *                                  makes them: BTN_SOUTH/EAST/NORTH/WEST by
@@ -1082,7 +1082,7 @@ void evdev_pad_attach(int slot, int kind)
     memset(d->ff, 0, sizeof(d->ff));
     d->absbit = 0;
     snprintf(d->name_buf, sizeof(d->name_buf), "%s", g_pad_ids[kind].name);
-    snprintf(d->phys_buf, sizeof(d->phys_buf), "arch-ounce/pad%d", slot);
+    snprintf(d->phys_buf, sizeof(d->phys_buf), "ubuntu-ounce/pad%d", slot);
     d->name = d->name_buf;
     d->phys = d->phys_buf;
     d->id = (lx_input_id){LX_BUS_HOST, 0x057e, g_pad_ids[kind].product, 1};
@@ -1481,8 +1481,8 @@ void evdev_boot(void)
         sw = 1920, sh = 1080;
 
     evdev *k = &g_dev[DEV_KBD];
-    k->name = "arch-ounce keyboard";
-    k->phys = "arch-ounce/input0";
+    k->name = "ubuntu-ounce keyboard";
+    k->phys = "ubuntu-ounce/input0";
     k->id = (lx_input_id){LX_BUS_HOST, 0, 1, 1};
     k->evbit = 1ULL << LX_EV_SYN | 1ULL << LX_EV_KEY | 1ULL << LX_EV_LED | 1ULL << LX_EV_REP;
     for (int c = 1; c < 0x100; c++)
@@ -1494,8 +1494,8 @@ void evdev_boot(void)
     k->rep[LX_REP_PERIOD] = 33;
 
     evdev *t = &g_dev[DEV_TOUCH];
-    t->name = "arch-ounce touchscreen";
-    t->phys = "arch-ounce/input1";
+    t->name = "ubuntu-ounce touchscreen";
+    t->phys = "ubuntu-ounce/input1";
     t->id = (lx_input_id){LX_BUS_HOST, 0, 2, 1};
     t->evbit = 1ULL << LX_EV_SYN | 1ULL << LX_EV_KEY | 1ULL << LX_EV_ABS;
     set_bit(t->keybit, LX_BTN_TOUCH);
@@ -1505,8 +1505,8 @@ void evdev_boot(void)
     t->propbit = 1ULL << LX_INPUT_PROP_DIRECT;
 
     evdev *m = &g_dev[DEV_MOUSE];
-    m->name = "arch-ounce mouse";
-    m->phys = "arch-ounce/input2";
+    m->name = "ubuntu-ounce mouse";
+    m->phys = "ubuntu-ounce/input2";
     m->id = (lx_input_id){LX_BUS_HOST, 0, 3, 1};
     m->evbit = 1ULL << LX_EV_SYN | 1ULL << LX_EV_KEY | 1ULL << LX_EV_REL;
     for (int b = LX_BTN_LEFT; b <= LX_BTN_EXTRA; b++)

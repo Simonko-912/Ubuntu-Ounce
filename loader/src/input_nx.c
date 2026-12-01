@@ -10,7 +10,7 @@
  *   end the game when hid refuses to activate them (diagAbortWithResult),
  *   so the activation commands (31, 21) are sent here, and a refusal is
  *   logged and leaves the device off. On by default: usb_keyboard=0 and
- *   usb_mouse=0 in arch-ounce.cfg turn them off. Every sample since the
+ *   usb_mouse=0 in ubuntu-ounce.cfg turn them off. Every sample since the
  *   last frame is taken, in order, so a quick key press and all of the
  *   mouse's motion count: their rings are read with input_ring.c's
  *   in_ring_read, not with hidGetKeyboardStates and hidGetMouseStates,
@@ -20,7 +20,7 @@
  *   change).
  *
  *   The controllers: the handheld Joy-Cons and players 1 to 8 (controllers=N
- *   in arch-ounce.cfg, 8 by default; main.c configured one). Each is read
+ *   in ubuntu-ounce.cfg, 8 by default; main.c configured one). Each is read
  *   on its own, so each is a gamepad of its own; the ones that are the
  *   terminal's come back to display_nx.c as one pad for its mapping.
  *

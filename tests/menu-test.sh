@@ -5,7 +5,7 @@
 #
 #   tests/menu-test.sh [image]     (default build/rootfs-full.lximg)
 #
-# AO_BIN picks the loader (default build/host/arch-ounce-host); OUT the
+# AO_BIN picks the loader (default build/host/ubuntu-ounce-host); OUT the
 # directory for the screenshots and text dumps (default build/menu-test).
 #   - + opens the menu (its lines: menudump), which takes every key while
 #     it is open; B closes it, and the B does not reach the terminal;
@@ -16,10 +16,10 @@
 #     the desktop says X is not running; a tap outside closes the menu;
 #   - the next start, with the same state folder, asks in the menu's box
 #     whether to show the last session's terminal; A: its scrollback is
-#     back, a line says arch-ounce restarted and the programs were closed,
+#     back, a line says ubuntu-ounce restarted and the programs were closed,
 #     and the shell starts in the saved directory; bash's history has the
 #     commands of the session before (history -a, the image's
-#     /etc/profile.d/arch-ounce-history.sh: an image built with it);
+#     /etc/profile.d/ubuntu-ounce-history.sh: an image built with it);
 #   - after another quit, B at the question starts fresh;
 #   - resume_terminal=0 (AO_CFG) keeps nothing;
 #   - what VT 1 had held when the menu opened goes up there (input.c):
@@ -40,7 +40,7 @@
 set -u
 cd "$(dirname "$0")/.."
 IMG=${1:-build/rootfs-full.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 OUT=${OUT:-build/menu-test}
 PORT=${PORT:-$((26000 + $$ % 1000))}
 rm -rf "$OUT"
@@ -165,7 +165,7 @@ EOF
 
 # ---- the first session -----------------------------------------------------------
 start first
-check "a prompt on VT 1" wait_screen 'root@alarm' 90
+check "a prompt on VT 1" wait_screen 'root@ubuntu' 90
 say 'text cd /usr/share; echo before-the-quit\n'
 check "a command before the menu" wait_screen '^before-the-quit$' 20
 say 'text echo history-marker-1\n'
@@ -174,7 +174,7 @@ check "a command for the history" wait_screen '^history-marker-1$' 20
 say "plus"
 check "+ opens the menu" menu_has '^> Resume$'
 for line in '^  Quit and save$' '^  Save now$' '^  Switch to the desktop \(VT 7\)$' '^  Software keyboard$' \
-    '^HOME pauses arch-ounce with everything still running$'; do
+    '^HOME pauses ubuntu-ounce with everything still running$'; do
     grep -Eq -- "$line" "$OUT/menu.txt" && ok "the menu has: $line" || bad "the menu has: $line" "$OUT/menu.txt"
 done
 shot menu
@@ -286,7 +286,7 @@ grep -q "and the shell's directory (/usr/share) are kept" "$OUT/first.err" &&
 
 # ---- the next start: the question, then A ----------------------------------------
 start second
-check "the next start asks whether to show the last terminal" menu_wait "^arch-ounce kept the last session's terminal\.$" 90
+check "the next start asks whether to show the last terminal" menu_wait "^ubuntu-ounce kept the last session's terminal\.$" 90
 grep -q '^Its shell was in /usr/share\.$' "$OUT/menu.txt" && ok "the question names the directory" ||
     bad "the question names the directory" "$OUT/menu.txt"
 grep -q '^> Show it again: the shell starts in that directory$' "$OUT/menu.txt" && grep -q '^  Start fresh$' "$OUT/menu.txt" &&
@@ -295,15 +295,15 @@ shot question
 say "padbtn 0 A"
 check "A closes the question" menu_closed
 check "the last session's scrollback is back" wait_screen '^before-the-quit$' 60
-check "a line says what happened" wait_screen 'arch-ounce restarted: the programs from last time were closed\. The shell starts in /usr/share' 20
-check "a prompt again" wait_screen 'root@alarm share\]' 60
+check "a line says what happened" wait_screen 'ubuntu-ounce restarted: the programs from last time were closed\. The shell starts in /usr/share' 20
+check "a prompt again" wait_screen 'root@ubuntu share\]' 60
 say 'text pwd\n'
 check "the shell starts in the saved directory" wait_screen '^/usr/share$' 20
-if timeout 60 qemu-aarch64 "$BIN" "$IMG" /usr/bin/test -e /etc/profile.d/arch-ounce-history.sh >/dev/null 2>&1; then
+if timeout 60 qemu-aarch64 "$BIN" "$IMG" /usr/bin/test -e /etc/profile.d/ubuntu-ounce-history.sh >/dev/null 2>&1; then
     say 'text grep -c history-marker-1 ~/.bash_history\n'
     check "bash's history has the last session's commands (history -a)" wait_screen '^1$' 20
 else
-    echo "skip  (bash's history: this image has no /etc/profile.d/arch-ounce-history.sh)"
+    echo "skip  (bash's history: this image has no /etc/profile.d/ubuntu-ounce-history.sh)"
 fi
 [ ! -e "$OUT/state/terminal.resume" ] && [ -e "$OUT/state/terminal.resume.old" ] &&
     ok "the saved screen is shown once (terminal.resume.old)" || bad "the saved screen is shown once" "$OUT/second.err"
@@ -323,12 +323,12 @@ start third
 check "the question again" menu_wait "^Its shell was in /etc\.$" 90
 say "padbtn 0 B"
 check "B starts fresh (the question closes)" menu_closed
-check "a prompt in /" wait_screen 'root@alarm /\]' 60
+check "a prompt in /" wait_screen 'root@ubuntu /\]' 60
 say 'text pwd\n'
 check "the shell starts in / (fresh)" wait_screen '^/$' 20
 say "dumptext $OUT/wait.txt"
 sleep 0.5
-grep -q 'second-session\|arch-ounce restarted' "$OUT/wait.txt" && bad "B shows nothing of the last session" "$OUT/wait.txt" ||
+grep -q 'second-session\|ubuntu-ounce restarted' "$OUT/wait.txt" && bad "B shows nothing of the last session" "$OUT/wait.txt" ||
     ok "B shows nothing of the last session"
 say 'text exit\n'
 wait $LOADER
@@ -337,7 +337,7 @@ exec 3>&-
 # ---- resume_terminal=0 ------------------------------------------------------------
 printf 'resume_terminal=0\n' >"$OUT/off.cfg"
 start fourth AO_CFG="$OUT/off.cfg"
-check "a prompt (resume_terminal=0)" wait_screen 'root@alarm' 90
+check "a prompt (resume_terminal=0)" wait_screen 'root@ubuntu' 90
 say 'text echo fourth-session\n'
 check "a command (resume_terminal=0)" wait_screen '^fourth-session$' 20
 say "plus"
@@ -359,7 +359,7 @@ STATE=$OUT/state-stuck
 EXTRA="-d $OUT/sd"
 start stuck
 EXTRA=""
-check "a prompt (k_lock test)" wait_screen 'root@alarm' 90
+check "a prompt (k_lock test)" wait_screen 'root@ubuntu' 90
 say 'text cat /mnt/sd/fifo; echo fifo-done\n'
 sleep 3
 say 'text echo typed-while-held\n'
@@ -410,7 +410,7 @@ timeout 5 sh -c "echo released > '$OUT/sd/fifo2'" 2>/dev/null
 mkdir -p "$OUT/state-busy"
 STATE=$OUT/state-busy
 start busy AO_KLOCK_TRY=0
-check "a prompt (every try of k_lock fails)" wait_screen 'root@alarm' 90
+check "a prompt (every try of k_lock fails)" wait_screen 'root@ubuntu' 90
 grep -q 'kagent: AO_KLOCK_TRY=0' "$OUT/busy.err" && ok "(AO_KLOCK_TRY=0 is on)" || bad "(AO_KLOCK_TRY=0 is on)" "$OUT/busy.err"
 say 'text cd /usr/share; echo typed-through-the-agent\n'
 check "typing goes through the k_lock agent" wait_screen '^typed-through-the-agent$' 20
@@ -442,7 +442,7 @@ grep -q "and the shell's directory (/usr/share) are kept" "$OUT/busy.err" &&
 mkdir -p "$OUT/state-headless"
 STATE=$OUT/state-headless
 start headless AO_MENU_SCREEN=0
-check "a prompt (no screen for the menu)" wait_screen 'root@alarm' 90
+check "a prompt (no screen for the menu)" wait_screen 'root@ubuntu' 90
 say "pad 1 pro"
 say "padbtn 1 PLUS"
 sleep 1

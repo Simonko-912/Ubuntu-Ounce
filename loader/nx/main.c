@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: MIT
  *
- * arch-ounce for Switch 2 (kaiHEN): Arch Linux ARM's own programs, natively,
+ * ubuntu-ounce for Switch 2 (kaiHEN): Ubuntu's own programs, natively,
  * inside this homebrew process.
  *
- * It reads its root file system from sdmc:/switch/arch-ounce/rootfs.lximg
+ * It reads its root file system from sdmc:/switch/ubuntu-ounce/rootfs.lximg
  * (tools/build-rootfs.sh makes it) and starts a login shell. The shell's
  * terminal is the screen and the controller (VT 1: localterm.c, display_nx.c;
  * Y opens the keyboard, A is Enter, B Backspace, X Tab, - Esc, the D-pad the
@@ -15,7 +15,7 @@
  * (src/quit.c), ends what is left, saves what changed and returns to the
  * homebrew menu; VT 1 comes back at the next start (resume_terminal).
  *
- * Settings, optional, in sdmc:/switch/arch-ounce/arch-ounce.cfg, one per line:
+ * Settings, optional, in sdmc:/switch/ubuntu-ounce/ubuntu-ounce.cfg, one per line:
  *     arena_mb=auto      memory for Linux programs (auto: all the game may
  *                        use, less a reserve for the loader)
  *     port=2323          the TCP terminal (0: none; the screen is enough)
@@ -23,9 +23,9 @@
  *                        each one before it runs (slower: the last line
  *                        before a crash names the call it died in)
  *     init=/usr/bin/bash -l
- *     persist=1          save changes to sdmc:/switch/arch-ounce/state
+ *     persist=1          save changes to sdmc:/switch/ubuntu-ounce/state
  *     sdcard=1           the SD card at /mnt/sd
- *     cpu_boost=1        run the CPU at its boost clock while arch-ounce runs
+ *     cpu_boost=1        run the CPU at its boost clock while ubuntu-ounce runs
  *     signal_inject=1    deliver signals to threads that make no system call
  *                        (a busy loop) by trap injection, and resume a
  *                        handler's pc of its own through a slot (x16 and x17
@@ -79,9 +79,9 @@
  * what is there (the saved changes, the settings, the image) over, so
  * nothing is lost (move_old_dir). The old name is split in two so that a
  * search and replace over the source leaves it alone. */
-#define DIR_NEW "sdmc:/switch/arch-ounce"
+#define DIR_NEW "sdmc:/switch/ubuntu-ounce"
 #define DIR_OLD "sdmc:/switch/arch-" "nx2"
-#define CFG_NEW "arch-ounce.cfg"
+#define CFG_NEW "ubuntu-ounce.cfg"
 #define CFG_OLD "arch-" "nx2.cfg"
 
 /* DIR_NEW, or DIR_OLD if it could not be moved. display_nx.c reads the
@@ -343,7 +343,7 @@ static char g_cmd[512];
  * with memory (no lazy commit yet): a KDE program took about 45% less with
  * it (Konsole, Kate and Dolphin: 1.76 GB instead of 3.18). */
 static char *g_envp[] = {"PATH=/usr/local/sbin:/usr/local/bin:/usr/bin", "HOME=/root", "USER=root", "LOGNAME=root",
-                         "SHELL=/usr/bin/bash", "TERM=xterm-256color", "LANG=C.UTF-8", "HOSTNAME=alarm",
+                         "SHELL=/usr/bin/bash", "TERM=xterm-256color", "LANG=C.UTF-8", "HOSTNAME=ubuntu",
                          "GLIBC_TUNABLES=glibc.malloc.arena_max=1", NULL};
 
 static int start_shell(void)
@@ -587,13 +587,13 @@ static void freeze_programs(void)
  * code, which must still be there then. So when the freeze could not have
  * k_lock, the quit waits for it here, for as long as it takes, the screen
  * and the menu's progress line going on (frame); HOME's Close ends
- * arch-ounce meanwhile, as the screen says. */
+ * ubuntu-ounce meanwhile, as the screen says. */
 static void shutdown_all(void (*frame)(void *), void *arg)
 {
     int locked = klock();
     if (!locked) {
         uint64_t since = armTicksToNs(armGetSystemTick());
-        klog("shutdown: waiting for the kernel lock, which a call keeps (HOME, then Close, ends arch-ounce)");
+        klog("shutdown: waiting for the kernel lock, which a call keeps (HOME, then Close, ends ubuntu-ounce)");
         menu_status("A call keeps the kernel lock: HOME, then Close, quits.");
         while (!(locked = klock_tries(10)))
             if (frame)
@@ -640,13 +640,13 @@ int main(int argc, char **argv)
     mkdir(g_dir, 0777);
     kplat_init();
     char log_path[96];
-    snprintf(log_path, sizeof(log_path), "%s/arch-ounce.log", g_dir);
+    snprintf(log_path, sizeof(log_path), "%s/ubuntu-ounce.log", g_dir);
     FILE *log = fopen(log_path, "a");
     kplat_set_log(log, 1);
     config cfg;
     read_config(&cfg);
     k_trace = cfg.trace;
-    klog("=== arch-ounce " VERSION " (devkit: %s)", ARCHOUNCE_DEVKIT);
+    klog("=== ubuntu-ounce " VERSION " (devkit: %s)", ARCHOUNCE_DEVKIT);
     for (int i = 0; i < g_nmoved; i++)
         klog("%s", g_moved[i]);
     show(&pad);   /* the screen, from the start */
@@ -670,7 +670,7 @@ int main(int argc, char **argv)
     if (gpu)
         be_share_heap(cfg.arena_mb ? 0 : (size_t)cfg.gpu_mem_mb << 20);
     if (be_init((size_t)cfg.arena_mb << 20)) {
-        klog("could not set up memory for Linux programs (arena_mb in arch-ounce.cfg); press + to quit");
+        klog("could not set up memory for Linux programs (arena_mb in ubuntu-ounce.cfg); press + to quit");
         return quit_early(&pad, log, 0);
     }
     size_t total, used;

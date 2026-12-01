@@ -1199,7 +1199,7 @@ void synth_init(vnode *root)
     mkfile(g_proc, "cpuinfo", gen_cpuinfo, NULL);
     mkfile(g_proc, "uptime", gen_uptime, NULL);
     mkfile(g_proc, "stat", gen_procstat, NULL);
-    mkfile(g_proc, "version", gen_text, "Linux version 6.12.0-arch-ounce (arch-ounce loader under Horizon) #1 SMP\n");
+    mkfile(g_proc, "version", gen_text, "Linux version 6.12.0-ubuntu-ounce (ubuntu-ounce loader under Horizon) #1 SMP\n");
     mkfile(g_proc, "filesystems", gen_text, "nodev\tproc\nnodev\tdevtmpfs\nnodev\ttmpfs\n");
     mkfile(g_proc, "mounts", gen_mounts, NULL);
     mkfile(g_proc, "loadavg", gen_text, "0.00 0.00 0.00 1/1 1\n");
@@ -1207,12 +1207,12 @@ void synth_init(vnode *root)
     mkfile(ipc, "shm", gen_sysvshm, NULL);
     snode *psys = sn_new(g_proc, "sys", LX_S_IFDIR | 0555);
     snode *kern = sn_new(psys, "kernel", LX_S_IFDIR | 0555);
-    mkfile(kern, "osrelease", gen_text, "6.12.0-arch-ounce\n");
+    mkfile(kern, "osrelease", gen_text, "6.12.0-ubuntu-ounce\n");
     mkfile(kern, "hostname", gen_text, "alarm\n");
     mkfile(kern, "ngroups_max", gen_text, "65536\n");
     mkfile(kern, "pid_max", gen_text, "4194304\n");
     mkfile(kern, "ostype", gen_text, "Linux\n");
-    mkfile(kern, "version", gen_text, "#1 SMP PREEMPT_DYNAMIC arch-ounce\n");
+    mkfile(kern, "version", gen_text, "#1 SMP PREEMPT_DYNAMIC ubuntu-ounce\n");
     mkfile(kern, "domainname", gen_text, "(none)\n");
     snode *rnd = sn_new(kern, "random", LX_S_IFDIR | 0555);
     mkfile(rnd, "uuid", gen_uuid, NULL);

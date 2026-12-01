@@ -1,20 +1,20 @@
 #!/bin/sh
-# User accounts on the PC: useradd, chpasswd, su, sudo and login from Arch
-# Linux ARM's packages, and Linux's permission checks, under the loader
+# User accounts on the PC: useradd, chpasswd, su, sudo and login from Ubuntu's
+# packages, and Linux's permission checks, under the loader
 # (qemu-aarch64). Each case starts the loader afresh (changes live in
 # memory), makes the users (alice in wheel, password "secret"; bob not in
 # wheel, password "hunter2") as root, then runs a shell command as root and
 # compares what it prints.
 #
 #   tools/build-rootfs.sh rootfs/packages-accounts.txt build/rootfs-accounts.lximg
-#   AO_BIN=build/host-NAME/arch-ounce-host tests/accounts-test.sh [image]
+#   AO_BIN=build/host-NAME/ubuntu-ounce-host tests/accounts-test.sh [image]
 #
 # A case also fails when the loader itself ends with a signal (a crash) or
 # does not end within 120 seconds (a hang).
 set -u
 cd "$(dirname "$0")/.."
 IMG=${1:-build/rootfs-accounts.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 TMP=build/accounts-test.$$
 mkdir -p "$TMP"
 pass=0

@@ -1,9 +1,9 @@
 #---------------------------------------------------------------------------------
-# arch-ounce for Switch 2 (kaiHEN): Arch Linux ARM programs, natively, under
+# ubuntu-ounce for Switch 2 (kaiHEN): Ubuntu programs, natively, under
 # a Linux system call layer (see ../README.md).
 # Built with devkitPro devkitA64 and the Switch 2 devkit (ounce-devkit).
 #
-#   make            builds arch-ounce.nro
+#   make            builds ubuntu-ounce.nro
 #   make AO_GPU=0   the same without the GPU (see AO_GPU below)
 #   make clean
 #---------------------------------------------------------------------------------
@@ -16,25 +16,25 @@ endif
 TOPDIR ?= $(CURDIR)
 include $(DEVKITPRO)/libounce/switch2_rules
 
-TARGET		:=	arch-ounce
+TARGET		:=	ubuntu-ounce
 BUILD		:=	build
 SOURCES		:=	nx
 DATA		:=
 # ../gpu: the ABI the guest Vulkan driver shares with the loader (ao_gpu_abi.h)
 INCLUDES	:=	nx src ../gpu
 
-APP_TITLE	:=	Arch Linux (arch-ounce)
-APP_AUTHOR	:=	arch-ounce
+APP_TITLE	:=	Ubuntu (ubuntu-ounce)
+APP_AUTHOR	:=	ubuntu-ounce
 # The homebrew menu shows the same version as the log: nx/main.c's VERSION.
 APP_VERSION	:=	$(shell sed -n 's/^\#define VERSION "\(.*\)"/\1/p' $(TOPDIR)/nx/main.c)
 
 # The GPU: OunceVK, the devkit's Vulkan driver (Mesa's NVK), is linked in
-# and stays off unless arch-ounce.cfg says gpu=1 (src/gpu_nx.c). AO_GPU=0
+# and stays off unless ubuntu-ounce.cfg says gpu=1 (src/gpu_nx.c). AO_GPU=0
 # builds an NRO without it: gpu_nx.c and -lvulkan are left out, and the
 # hooks' weak defaults answer the guest driver with ENOSYS. An NRO with it
 # must carry OunceVK's licences (Mesa's MIT notice and zlib's): the build
 # copies them to licenses/ouncevk/ beside the NRO, and a release puts them
-# in sdmc:/switch/arch-ounce/licenses/.
+# in sdmc:/switch/ubuntu-ounce/licenses/.
 AO_GPU		?=	1
 GPU_SKIP	:=	$(if $(filter 0,$(AO_GPU)),gpu_nx.c)
 

@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: MIT
  *
- * ounce-vktest: does the GPU work for a Linux program? Through Arch's
+ * ounce-vktest: does the GPU work for a Linux program? Through Ubuntu's
  * Khronos loader (libvulkan.so.1, from vulkan-icd-loader) and whatever
- * driver it finds (on arch-ounce: libvulkan_ounce.so, and OunceVK behind
+ * driver it finds (on ubuntu-ounce: libvulkan_ounce.so, and OunceVK behind
  * it), it makes an instance and a device on the first GPU, has the GPU
  * fill 1 MiB of host-visible memory on queue family 0, waits up to 2 s for
  * it, and reads it all back. It prints the GPU's name, the fill's time in
  * microseconds and OK, and exits 0; or what failed, and exits 1.
  *
  * Built by gpu/build.sh; installed as /usr/local/bin/ounce-vktest (and on
- * the SD card's route, sdmc:/switch/arch-ounce/gpu/ounce-vktest).
+ * the SD card's route, sdmc:/switch/ubuntu-ounce/gpu/ounce-vktest).
  */
 #define VK_NO_PROTOTYPES
 #include <vulkan/vulkan_core.h>
@@ -192,7 +192,7 @@ int main(void)
     uint64_t us = (now_ns() - t0) / 1000;
     if (r != VK_SUCCESS) {
         /* A GPU that did not finish: nothing is destroyed (the device may
-         * not let go); arch-ounce destroys it when the program's memory goes. */
+         * not let go); ubuntu-ounce destroys it when the program's memory goes. */
         printf("ounce-vktest: %s: the fill did not finish in %llu us\n", props.deviceName, (unsigned long long)us);
         return fail("vkWaitForFences", r);
     }

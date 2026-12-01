@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT
  *
  * Saving the root file system's changes on the SD card, so that they
- * survive restarts (k_state_dir; on the console sdmc:/switch/arch-ounce/state).
+ * survive restarts (k_state_dir; on the console sdmc:/switch/ubuntu-ounce/state).
  *
  * The state directory:
  *   manifest.0, manifest.1   two slots, each a complete description of what

@@ -4,7 +4,7 @@
  * ping sockets (SOCK_DGRAM, IPPROTO_ICMP: the kernel picks the identifier and
  * the checksum, and hands back only the replies to it, without their IP
  * header), raw ICMP sockets for root (replies with their header, ICMP_FILTER)
- * and ICMPv6 echo to ::1. Built by tests/net-if-test.sh against Arch's glibc.
+ * and ICMPv6 echo to ::1. Built by tests/net-if-test.sh against Ubuntu's glibc.
  *
  *   icmptest            the checks, as root, then as nobody
  *   icmptest refused    the platform refuses raw ICMP (AO_NET_RAW=0): every
@@ -66,7 +66,7 @@ static size_t echo(uint8_t *b, int type, uint16_t id, uint16_t seq, int with_csu
     memcpy(b + 4, &id, 2);
     seq = htons(seq);
     memcpy(b + 6, &seq, 2);
-    memcpy(b + 8, "arch-ounce ping!", 16);
+    memcpy(b + 8, "ubuntu-ounce ping!", 16);
     if (with_csum) {
         uint16_t c = csum(b, 24);
         memcpy(b + 2, &c, 2);

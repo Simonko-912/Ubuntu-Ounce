@@ -3,13 +3,13 @@
 # child processes (tests/gosig/main.go), as Go programs from the
 # distribution meet them:
 #
-#   AO_BIN=build/host-NAME/arch-ounce-host tests/go-signals-test.sh [image]
+#   AO_BIN=build/host-NAME/ubuntu-ounce-host tests/go-signals-test.sh [image]
 #
-# The Go toolchain is Arch Linux ARM's own (the go package in the package
-# cache, ~/.cache/arch-ounce/pkg; tools/alarm_fetch.py fetches it), run
+# The Go toolchain is Ubuntu's own (the go package in the package
+# cache, ~/.cache/ubuntu-ounce/pkg; tools/apt_fetch.py fetches it), run
 # under plain qemu-aarch64: the PC has no binfmt_misc entry for aarch64
 # programs, so `go build -toolexec` runs each of its tools under qemu too.
-# The program is a PIE (-buildmode=pie, as Arch builds Go programs). Each
+# The program is a PIE (-buildmode=pie, as Ubuntu builds Go programs). Each
 # case runs under plain qemu-aarch64 first (Linux's answers; glibc's ld.so
 # from the package cache), then under the loader:
 #   - notify, child, pipe: os/signal (a process-directed and a
@@ -29,11 +29,11 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=${AO_ROOT:-$HERE/..}
-[ -f "$ROOT/build/rootfs-m1.lximg" ] || ROOT=/home/desktop/Documents/arch-ounce
+[ -f "$ROOT/build/rootfs-m1.lximg" ] || ROOT=/home/desktop/Documents/ubuntu-ounce
 cd "$ROOT"
 IMG=${1:-build/rootfs-m1.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
-PKG=${AO_PKG_CACHE:-$HOME/.cache/arch-ounce/pkg}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
+PKG=${AO_PKG_CACHE:-$HOME/.cache/ubuntu-ounce/pkg}
 pass=0
 fail=0
 ok() { pass=$((pass + 1)); printf 'ok    %s\n' "$1"; }
@@ -44,19 +44,22 @@ bad() {
     for f in "$@"; do sed 's/^/      /' "$f" | grep -v 'is not implemented' | tail -20; done
 }
 
-GO_PKG=$(ls "$PKG"/go-[0-9]*-aarch64.pkg.tar.* 2>/dev/null | grep -v '\.sig$' | sort -V | tail -1)
-LIBC_PKG=$(ls "$PKG"/glibc-[0-9]*-aarch64.pkg.tar.* 2>/dev/null | grep -v '\.sig$' | sort -V | tail -1)
+GO_PKG=$(ls "$PKG"/golang-[0-9]*-go_*.deb "$PKG"/golang-go_*.deb 2>/dev/null | sort -V | tail -1)
+LIBC_PKG=$(ls "$PKG"/libc6_*.deb 2>/dev/null | sort -V | tail -1)
 if [ -z "$GO_PKG" ] || [ -z "$LIBC_PKG" ]; then
-    echo "skip  no go or glibc package in $PKG (python3 -I tools/alarm_fetch.py fetches them)"
+    echo "skip  no golang-go or libc6 package in $PKG (python3 -I tools/apt_fetch.py fetches them)"
     echo "== 0 passed, 0 failed"
     exit 0
 fi
 T=$(mktemp -d "${TMPDIR:-/tmp}/go-signals.XXXXXX") || exit 1
 trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/go" "$T/sysroot/lib" "$T/sd" "$T/src"
-tar -xf "$GO_PKG" -C "$T/go" usr/lib/go 2>/dev/null
-tar -xf "$LIBC_PKG" -C "$T/sysroot" usr/lib/ld-linux-aarch64.so.1 2>/dev/null
-ln -s ../usr/lib/ld-linux-aarch64.so.1 "$T/sysroot/lib/ld-linux-aarch64.so.1"
+bsdtar -xOf "$GO_PKG" data.tar.zst | zstd -dc | tar -xf - -C "$T/go" --wildcards './usr/lib/go-*' 2>/dev/null
+GOROOT_DIR=$(ls -d "$T"/go/usr/lib/go-* | sort -V | tail -1)
+bsdtar -xOf "$LIBC_PKG" data.tar.zst | zstd -dc | tar -xf - -C "$T/sysroot" \
+    ./usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1 ./usr/lib/aarch64-linux-gnu/libc.so.6 \
+    ./etc/ld.so.conf.d 2>/dev/null
+ln -sfn usr/lib/aarch64-linux-gnu "$T/sysroot/lib"   # (ld.so's own path: /lib/ld-linux-aarch64.so.1)
 cp "$HERE/gosig/main.go" "$HERE/gosig/go.mod" "$T/src/"
 cat >"$T/qtool" <<'TOOL'
 #!/bin/sh
@@ -65,8 +68,8 @@ shift
 exec qemu-aarch64 "$tool" "$@"
 TOOL
 chmod 755 "$T/qtool"
-if ! (cd "$T/src" && GOROOT="$T/go/usr/lib/go" HOME="$T" GOCACHE="$T/cache" GOPATH="$T/gopath" CGO_ENABLED=0 \
-    GOTOOLCHAIN=local GOTELEMETRY=off GOFLAGS=-buildvcs=false timeout 900 qemu-aarch64 "$T/go/usr/lib/go/bin/go" \
+if ! (cd "$T/src" && GOROOT="$GOROOT_DIR" HOME="$T" GOCACHE="$T/cache" GOPATH="$T/gopath" CGO_ENABLED=0 \
+    GOTOOLCHAIN=local GOTELEMETRY=off GOFLAGS=-buildvcs=false timeout 900 qemu-aarch64 "$GOROOT_DIR/bin/go" \
     build -toolexec "$T/qtool" -buildmode=pie -o "$T/sd/gosig" .) >"$T/build.log" 2>&1; then
     bad "build gosig (go build under qemu-aarch64)" "$T/build.log"
     echo "== $pass passed, $fail failed"

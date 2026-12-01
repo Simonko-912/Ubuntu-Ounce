@@ -10,14 +10,14 @@
  * a 1920x1080 framebuffer of libounce's, scaled or centered when a surface
  * has another size. The framebuffer is RGBA8888, the format most homebrew
  * uses (the surfaces' XRGB8888 is swapped as it is copied);
- * screen_bgra=1 in arch-ounce.cfg makes it BGRA8888 (no swap), should the
+ * screen_bgra=1 in ubuntu-ounce.cfg makes it BGRA8888 (no swap), should the
  * colors come out wrong.
  *
  * Presenting writes each output row straight into the display's image
  * (present_fast): libounce's framebufferEnd would convert the whole linear
  * frame again, pixel by pixel, after the copy made it, and the main thread
  * that does it also reads the controller (X felt slow). fast_present=0 in
- * arch-ounce.cfg goes back to framebufferBegin and framebufferEnd.
+ * ubuntu-ounce.cfg goes back to framebufferBegin and framebufferEnd.
  *
  * The GPU (gpu_nx.c, gpu=1): OunceVK opens its own GSV sessions next to the
  * framebuffer's, and whether the two get along is not known yet. Once it
@@ -103,7 +103,7 @@ static int g_fast;              /* present_fast in use (fb_init decides) */
 static int fast_layout_ok(void);
 /* gpu=1: libounce's own present (framebufferBegin to framebufferEnd) holds
  * g_slow_lock, and is not begun once g_gpu_opening is set under it. */
-static int g_gpu_cfg;           /* gpu=1 in arch-ounce.cfg (and the GPU built in) */
+static int g_gpu_cfg;           /* gpu=1 in ubuntu-ounce.cfg (and the GPU built in) */
 static Mutex g_slow_lock;       /* zero: unlocked */
 static int g_gpu_opening;       /* g_slow_lock: OunceVK opens, or has */
 static int g_force = 1;

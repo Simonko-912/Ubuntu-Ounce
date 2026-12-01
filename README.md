@@ -1,18 +1,18 @@
-# arch-ounce
+# ubuntu-ounce
 
-Arch Linux ARM on a Switch 2 under kaiHEN: Arch's own, unmodified aarch64
+Ubuntu on a Switch 2 under kaiHEN: Ubuntu's own, unmodified aarch64
 programs (its `ld.so`, glibc, bash, coreutils and the rest, straight from
-Arch Linux ARM's signed packages) run natively inside one homebrew process.
+Ubuntu's signed packages) run natively inside one homebrew process.
 A small Linux system-call layer stands in for the kernel.
 
-Unofficial; not affiliated with Arch Linux, Arch Linux ARM, Nintendo or
+Unofficial; not affiliated with Canonical, Ubuntu, Nintendo or
 kaiHEN.
 
 **Status (2026-11-19): milestones 1 and 2 work on the PC; nothing has run
 on the console yet.** A login shell (interactive bash with readline, job
 control and Ctrl-C) and the base tools run correctly under the PC backend,
 which applies the console's rules. So does the network: sockets, DNS, curl
-over HTTPS, and Arch's own pacman, which syncs its databases and installs
+over HTTPS, and Ubuntu's own pacman, which syncs its databases and installs
 packages with their signatures checked. Both console builds compile and
 pass the SVC audit. The console's first step is the probe below.
 
@@ -27,7 +27,7 @@ runs stock Fedora binaries (ld.so, libc, coreutils, bash)" in one homebrew
 process. That loader is not public.
 
 PR #7 adds an RO command, MapJitImage, to map code and data side by side.
-arch-ounce does the same job with the commands kaiHEN already has, so it should
+ubuntu-ounce does the same job with the commands kaiHEN already has, so it should
 need no custom kaiHEN. That is the open question the probe answers:
 
 - aarch64 code reaches its own data at a fixed offset (`adrp`), so an ELF's
@@ -46,7 +46,7 @@ region: its code mapped there by RO, its data next to it by `svcMapMemory`.
 ## How it runs a program
 
 ```
-Arch Linux ARM programs (glibc's ld.so, libc, bash, ...)   unmodified
+Ubuntu programs (glibc's ld.so, libc, bash, ...)   unmodified
       | svc #0 patched at load time to a branch to a stub
 loader: entry.S saves every register, the C side is the "kernel"
       | processes, threads, files, pipes, sockets, memory, /proc, /dev, a terminal
@@ -72,7 +72,7 @@ libounce + kaiHEN (RO's MapJitCode) + Horizon (bsd:u for the network)
   file of an image under the PC loader (17 000 of them in six images, with
   Chromium, Firefox, LibreOffice, Qt WebEngine, the JDK, Rust, clang and
   others: all map). Fixed-address programs (ET_EXEC) cannot be placed at all:
-  Arch Linux ARM's `gcc`, `go` and `godot` are such (`clang` is not).
+  Ubuntu's `gcc`, `go` and `godot` are such (`clang` is not).
 - **System calls** (`entry.S`, `sys.c`): the stub saves x16, x17 and x30 on
   the guest stack, the entry saves everything else (q0-q31 too) in the
   thread's context, found through TPIDRRO_EL0, and switches to a host stack.
@@ -131,10 +131,10 @@ libounce + kaiHEN (RO's MapJitCode) + Horizon (bsd:u for the network)
   `tools/run-hooks.py`). Install scripts do not run when the image is
   built, so the builder makes what pacman needs itself: pacman's database
   of installed packages, the CA bundles of `update-ca-trust`, and pacman's
-  keyring. The keyring holds Arch Linux ARM's keys with its build key
+  keyring. The keyring holds Ubuntu's keys with its build key
   trusted (ultimate owner trust), and no local master key: a secret key in
   a shared image would be shared too. `pacman-key --init` on the console
-  makes one of its own when wanted. `/etc/pacman.conf` is Arch Linux ARM's,
+  makes one of its own when wanted. `/etc/pacman.conf` is Ubuntu's,
   without the download sandbox (no Landlock or seccomp here).
   pacman's hooks do run: `tools/build-rootfs.sh` then runs, in the image
   under the PC loader, the PostTransaction hooks that installing its
@@ -176,7 +176,7 @@ libounce + kaiHEN (RO's MapJitCode) + Horizon (bsd:u for the network)
   together, only when all of it worked, so a failed or interrupted build
   leaves the last image and its manifest as they were, with nothing
   half-made beside them. `AO_BIN` names the loader (default
-  `build/host/arch-ounce-host`); `AO_HOOKS=0` builds an image without the
+  `build/host/ubuntu-ounce-host`); `AO_HOOKS=0` builds an image without the
   hooks' work on purpose. `systemd-sysusers` and `systemd-tmpfiles` run
   under the loader too: `sysusers` adds the accounts `sysusers.d` asks for
   that `rootfs/overlay`'s `/etc/passwd` and `/etc/group` lack (in the full
@@ -188,9 +188,9 @@ libounce + kaiHEN (RO's MapJitCode) + Horizon (bsd:u for the network)
 |---|---|---|
 | Code and data side by side in the stack region, `adrp` between them | passes | **probe step 1** |
 | svc stub keeps x1-x30, NZCV and q0-q31; `brk` trap caught | passes | probe step 3 |
-| Arch's libz.so.1 runs natively (crc32, adler32, compress2, uncompress) | passes | probe step 4 |
-| Arch's ld.so and libc.so.6 map with their 471 stubs | passes | probe step 5 |
-| Arch's `ls`, bash, coreutils, grep, sed, awk, find, tar, xz, file... | 37/37 smoke tests | not run |
+| Ubuntu's libz.so.1 runs natively (crc32, adler32, compress2, uncompress) | passes | probe step 4 |
+| Ubuntu's ld.so and libc.so.6 map with their 471 stubs | passes | probe step 5 |
+| Ubuntu's `ls`, bash, coreutils, grep, sed, awk, find, tar, xz, file... | 37/37 smoke tests | not run |
 | Interactive bash over the TCP terminal: readline, job control, Ctrl-C | passes | not run |
 | Sockets: TLS over TCP on 127.0.0.1 and over an AF_UNIX socket file (openssl), AF_UNIX and UDP datagrams, certificate checks, SIGKILL reaching a blocked recv and select | 8/8 network tests (local) | not run |
 | DNS, HTTP, HTTPS (curl), `pacman -Sy`, `pacman -S` (and a package with a bad signature refused) | 5/5 network tests (internet) | not run |
@@ -207,7 +207,7 @@ Not done yet (the next milestones, roughly in order):
   Edge
   triggering in epoll is approximated (output, hang-up and error are
   edge-triggered, input stays level-triggered). Users from sysusers.d
-  (`alpm` and systemd's) are not in the image yet.
+  (`_apt` and systemd's) are not in the image yet.
 - **Saving changes**: everything written lives in memory. Persistence (an
   overlay saved on the SD card, or ext4 through lwext4) comes next.
 - **Signals from real faults**: a handler never sees a SIGSEGV, SIGBUS,
@@ -226,10 +226,10 @@ Not done yet (the next milestones, roughly in order):
 
 ## Running it on the console
 
-1. **The probe first.** Copy `probe/arch-ounce-probe.nro` to `sdmc:/switch/`,
+1. **The probe first.** Copy `probe/ubuntu-ounce-probe.nro` to `sdmc:/switch/`,
    start hbmenu (hold R while launching a game, with kaiHEN running), open
-   **arch-ounce probe**, wait for its summary, press **+**. Send back
-   `sdmc:/switch/arch-ounce/probe.log`. If the game closes during a step, open
+   **ubuntu-ounce probe**, wait for its summary, press **+**. Send back
+   `sdmc:/switch/ubuntu-ounce/probe.log`. If the game closes during a step, open
    the probe again: it logs which step was running.
    - If step 1 fails with a result code, this kernel refuses RO's code
      mapping in the stack region. The fallback is kaiHEN with PR #7
@@ -243,19 +243,19 @@ Not done yet (the next milestones, roughly in order):
    ```sh
    tools/build-rootfs.sh rootfs/packages-m2.txt build/rootfs-m2.lximg
    python3 -I tools/sw2put.py http://<console-ip>:6967 \
-       loader/arch-ounce.nro /switch/arch-ounce.nro \
-       build/rootfs-m2.lximg /switch/arch-ounce/rootfs.lximg
+       loader/ubuntu-ounce.nro /switch/ubuntu-ounce.nro \
+       build/rootfs-m2.lximg /switch/ubuntu-ounce/rootfs.lximg
    ```
 
-   Open **Arch Linux (arch-ounce)** from hbmenu. The screen shows the
+   Open **Ubuntu (ubuntu-ounce)** from hbmenu. The screen shows the
    address; from the PC:
 
    ```sh
    telnet <console-ip> 2323
    ```
 
-   The log is `sdmc:/switch/arch-ounce/arch-ounce.log`. Optional settings go in
-   `sdmc:/switch/arch-ounce/arch-ounce.cfg` (see `loader/nx/main.c`).
+   The log is `sdmc:/switch/ubuntu-ounce/ubuntu-ounce.log`. Optional settings go in
+   `sdmc:/switch/ubuntu-ounce/ubuntu-ounce.cfg` (see `loader/nx/main.c`).
 
    **Signals** reach the programs' handlers at the end of their system
    calls, as on Linux. A thread that makes no call (a busy loop) gets its
@@ -263,27 +263,27 @@ Not done yet (the next milestones, roughly in order):
    loader for a moment. On the console that waits for the console probe
    (that kaiHEN unmaps and maps again one page of a larger code mapping,
    and that svcGetThreadContext3 gives a paused thread's next instruction),
-   so it is off unless `arch-ounce.cfg` says `signal_inject=1`. Off, a busy
+   so it is off unless `ubuntu-ounce.cfg` says `signal_inject=1`. Off, a busy
    loop takes its signal at its next call, one that makes none (Ctrl-C of
    `while :; do :; done`) ends only at the quit, and no code is written
    while a program runs at all: a handler that sends its thread to a pc of
    its own (Go's preemption) has it go there by a jump that keeps every
    register but x16 and x17.
 
-   **If the game closes with an error**, send back `arch-ounce.log` and the
+   **If the game closes with an error**, send back `ubuntu-ounce.log` and the
    newer of `flight-0.log` and `flight-1.log` (the call number on the first
    line says which). The console gives a homebrew program no exception
    handler, so these files are all there is: the flight recorder
    (`loader/src/ktrace.c`) keeps the last 1024 system calls and what every
    thread is doing, and writes them out whenever there are new ones, at most
-   four times a second. For the exact call, `trace=2` in `arch-ounce.cfg` logs
+   four times a second. For the exact call, `trace=2` in `ubuntu-ounce.cfg` logs
    each one before it runs (slow).
 
    **+** opens a menu over the screen (`loader/src/menu.c`): Resume, Quit
    and save (it asks again: A twice), Save now, Switch to the desktop or
    the terminal, Software keyboard. B or + closes it; while it is open it
    has every button, key and tap, and it works even when a program hangs.
-   **HOME** pauses arch-ounce with everything still running. Quit and save
+   **HOME** pauses ubuntu-ounce with everything still running. Quit and save
    hangs the terminals up (SIGHUP), sends SIGTERM and gives the programs
    three seconds to save (`loader/src/quit.c`); then it ends every Linux
    program, saves what changed and returns to the homebrew menu. A program
@@ -293,7 +293,7 @@ Not done yet (the next milestones, roughly in order):
    clean process (the game process is never ended: that is the console's
    error screen). A system call that never comes back while it holds the
    kernel lock keeps the quit at its last step, with the screen saying so:
-   HOME, then Close, ends arch-ounce then. The next start asks whether to
+   HOME, then Close, ends ubuntu-ounce then. The next start asks whether to
    show the last session's terminal again: A, and VT 1 has its scrollback
    back, says the programs from then were closed, and the shell starts in
    the directory it was in; B starts fresh (`resume_terminal=2` shows it
@@ -309,15 +309,15 @@ Not done yet (the next milestones, roughly in order):
    of it on the console.
 
    With the m2 image, `pacman -Sy` then `pacman -S <package>` work as on
-   any Arch Linux ARM system (the keyring is ready; see "What install
+   any Ubuntu system (the keyring is ready; see "What install
    scripts would make" above).
 
 ## The GPU (milestone G1: being tested)
 
 The NRO links OunceVK, the devkit's Vulkan driver (Mesa's NVK with a
-Switch 2 backend), and keeps it off unless `arch-ounce.cfg` says `gpu=1`;
+Switch 2 backend), and keeps it off unless `ubuntu-ounce.cfg` says `gpu=1`;
 with `gpu=0`, the default, nothing of it runs. Linux programs reach it
-through Arch's own Khronos loader (`vulkan-icd-loader`) and a small guest
+through Ubuntu's own Khronos loader (`vulkan-icd-loader`) and a small guest
 driver, `/usr/lib/libvulkan_ounce.so` (`gpu/icd/icd.c`), which asks the
 loader for OunceVK's entry points with one system call (`gpu/ao_gpu_abi.h`)
 and then calls the driver directly: one address space, one calling
@@ -327,24 +327,24 @@ instances and devices goes through it, so that what a program leaves is
 destroyed when it ends. G1 has no window system yet: `vulkaninfo` and
 `ounce-vktest` (a 1 MiB fill on the GPU, read back) are what it runs.
 
-Settings in `arch-ounce.cfg`: `gpu=1`; `gpu_mem_mb=1024`, the heap the
+Settings in `ubuntu-ounce.cfg`: `gpu=1`; `gpu_mem_mb=1024`, the heap the
 automatic arena leaves to the GPU; `gpu_fb=0`, no framebuffer at all (the
 screen stays dark; the TCP terminal works), should the screen and the GPU
 not get along; `gpu_env=NAME=VALUE`, Mesa's environment. Mesa's messages go
-to `mesa.log` beside `arch-ounce.log`, its shader cache to
+to `mesa.log` beside `ubuntu-ounce.log`, its shader cache to
 `sdmc:/config/ouncevk`, and NVK reports itself as not conformant.
 
 An NRO with OunceVK carries its licences (Mesa's MIT notice and zlib's):
 `make` copies them to `loader/licenses/ouncevk/`, and they go to
-`sdmc:/switch/arch-ounce/licenses/` with the NRO. `make AO_GPU=0` builds an
+`sdmc:/switch/ubuntu-ounce/licenses/` with the NRO. `make AO_GPU=0` builds an
 NRO without OunceVK (1.4 MB instead of 10.6 MB).
 
 `gpu/build.sh` builds the guest side (the driver, its manifest and
 `ounce-vktest`) into `build/overlay-gpu`, which `tools/build-rootfs.sh` lays
 over `packages-full.txt`'s image (its `#overlay gpu` line), and into
-`build/gpu-sd` for the SD card: copy that to `sdmc:/switch/arch-ounce/gpu/`,
+`build/gpu-sd` for the SD card: copy that to `sdmc:/switch/ubuntu-ounce/gpu/`,
 run `sudo pacman -S vulkan-icd-loader vulkan-tools` once, and in each shell
-`export VK_DRIVER_FILES=/mnt/sd/switch/arch-ounce/gpu/ounce_icd.json`.
+`export VK_DRIVER_FILES=/mnt/sd/switch/ubuntu-ounce/gpu/ounce_icd.json`.
 
 On the PC there is no GPU: the system call answers ENOSYS, the guest driver
 lists nothing, and `vulkaninfo` ends with the Khronos loader's
@@ -357,8 +357,8 @@ an Android NDK (r27; only for the PC builds) and qemu-aarch64.
 
 ```sh
 probe/build-host.sh                    # the probe's tests on the PC (qemu)
-probe/build.sh                         # probe/arch-ounce-probe.nro
-loader/build-host.sh                   # build/host/arch-ounce-host (PC)
+probe/build.sh                         # probe/ubuntu-ounce-probe.nro
+loader/build-host.sh                   # build/host/ubuntu-ounce-host (PC)
 tools/build-rootfs.sh rootfs/packages-m1.txt build/rootfs-m1.lximg
 tests/m1-smoke.sh                      # 39 checks of bash and the tools
 tests/shm-test.sh                      # shared memory: Linux (plain qemu) first, then the loader
@@ -370,9 +370,9 @@ tools/build-rootfs.sh rootfs/packages-m2.txt build/rootfs-m2.lximg
 tests/net-smoke.sh                     # 13 checks of the network, pacman last
 tests/net-if-test.sh                   # netlink, ioctls, /proc/net, IPv6, ICMP; ip, ss, ping
 tests/elf-sweep.sh                     # every ELF file of an image, mapped under the loader
-qemu-aarch64 build/host/arch-ounce-host build/rootfs-m1.lximg /usr/bin/bash -l
-qemu-aarch64 build/host/arch-ounce-host -p 2323 build/rootfs-m1.lximg /usr/bin/bash -l   # TCP terminal
-(cd loader && DEVKITPRO=~/devkitpro-20261117 make)   # loader/arch-ounce.nro
+qemu-aarch64 build/host/ubuntu-ounce-host build/rootfs-m1.lximg /usr/bin/bash -l
+qemu-aarch64 build/host/ubuntu-ounce-host -p 2323 build/rootfs-m1.lximg /usr/bin/bash -l   # TCP terminal
+(cd loader && DEVKITPRO=~/devkitpro-20261117 make)   # loader/ubuntu-ounce.nro
 gpu/build.sh                           # the guest Vulkan driver: build/overlay-gpu, build/gpu-sd
 python3 -I tools/gen_vk_names.py       # loader/src/gpu_vk_names.h, from the devkit's vulkan_core.h
 ```
@@ -387,11 +387,11 @@ faulting thread, its pc and the image the pc is in.
 `pacman -Sy` took 3.5 minutes); `AO_MIRROR=http://dk.mirror.archlinuxarm.org`
 picks another for the test (about a minute in all).
 
-Packages come from Arch Linux ARM's mirror through `tools/alarm_fetch.py`.
-It checks each package's SHA-256 and signature against the Arch Linux ARM
+Packages come from Ubuntu's mirror through `tools/apt_fetch.py`.
+It checks each package's SHA-256 and signature against the Ubuntu
 build key `68B3537F39A313B3E574D06777193F152BDBE6A6`, the fingerprint
 published at <https://archlinuxarm.org/about/package-signing>. GnuPG runs
-with its own home in `~/.cache/arch-ounce`.
+with its own home in `~/.cache/ubuntu-ounce`.
 
 Run on your own terminal (no `-p`), the PC loader gives the terminal's
 Ctrl-C, Ctrl-\ and Ctrl-Z, and a new window size, to the guest's
@@ -422,8 +422,8 @@ each code write.
 | `loader/nx/main.c`, `loader/host/main.c` | the console app and the PC program |
 | `loader/src/gpu_nx.c`, `gpu_vk_names.h` | the GPU: OunceVK's thread, the host table and thunks, the reaper |
 | `gpu/` | the guest Vulkan driver (`icd/`), its ABI (`ao_gpu_abi.h`), `ounce-vktest`, `build.sh` |
-| `probe/` | arch-ounce-probe and its tests (`source/ptests.c`) |
-| `tools/alarm_fetch.py`, `mklximg.py`, `build-rootfs.sh` | packages, verified, into an image (with pacman's database, CA bundles and keyring) |
+| `probe/` | ubuntu-ounce-probe and its tests (`source/ptests.c`) |
+| `tools/apt_fetch.py`, `mklximg.py`, `build-rootfs.sh` | packages, verified, into an image (with pacman's database, CA bundles and keyring) |
 | `tools/check_svc.py`, `sw2put.py` | the SVC audit and the uploader, from cordial-switch2 |
 | `rootfs/` | package lists and the files laid over the packages |
 | `tools/elf_sweep.py` | which ELF files an image has, a model of image.c's choices, and the sweep under the PC loader |

@@ -225,7 +225,7 @@ static void write_resolv(const kplat_netinfo *in)
     if (in->ndns <= 0)
         return;
     char text[700];
-    int len = snprintf(text, sizeof(text), "# Written by arch-ounce: the DNS servers of the network it runs on.\n");
+    int len = snprintf(text, sizeof(text), "# Written by ubuntu-ounce: the DNS servers of the network it runs on.\n");
     for (int i = 0; i < in->ndns && i < 3 && len > 0 && (size_t)len < sizeof(text); i++)
         len += snprintf(text + len, sizeof(text) - (size_t)len, "nameserver %s\n", in->dns[i]);
     if (len <= 0 || (size_t)len >= sizeof(text))
@@ -495,7 +495,7 @@ static long ethtool(const netif_link *l, uint64_t data)
         memset(d, 0, sizeof(d));
         memcpy(d, &cmd, 4);
         snprintf((char *)d + 4, 32, "%s", l->wireless ? "ounce-wlan" : "ounce-eth");
-        snprintf((char *)d + 36, 32, "arch-ounce");
+        snprintf((char *)d + 36, 32, "ubuntu-ounce");
         snprintf((char *)d + 100, 32, "platform");
         return copy_to_user(data, d, sizeof(d)) ? -LX_EFAULT : 0;
     }

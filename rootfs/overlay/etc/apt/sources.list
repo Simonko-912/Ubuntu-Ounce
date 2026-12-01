@@ -1,0 +1,14 @@
+# Ubuntu ports, for ubuntu-ounce (arm64). Classic one-line format.
+#
+# apt tries these in order. ports.ubuntu.com is the archive for the non-x86
+# ports and answers from the nearest CDN; a nearby mirror is sometimes
+# faster on the console's network - move it above the first line if the
+# first `apt-get update` is slow (AO_MIRROR=URL also overrides it for
+# tools/apt_fetch.py and tests/net-smoke.sh).
+#
+# resolute is 26.04 LTS; -updates and -security carry its updates.
+# universe holds the X server, xterm, twm, fluxbox, evtest, fastfetch and
+# the Vulkan tools, so it is part of the base image here.
+deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports/ resolute main universe
+deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports/ resolute-updates main universe
+deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports/ resolute-security main universe

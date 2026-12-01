@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT
  *
  * signals: Linux's signals, child-exit notification (waitid, pidfds) and
- * the rest of loader/src/ksignal.c, as arch-ounce must give them, checked
+ * the rest of loader/src/ksignal.c, as ubuntu-ounce must give them, checked
  * against Linux itself (plain qemu-aarch64) and then the loader
  * (tests/signals-test.sh).
  *

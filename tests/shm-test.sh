@@ -2,7 +2,7 @@
 # Shared memory under the loader, on the PC (shm.c, ipc.c, mm.c's
 # VMA_SHARED):
 #
-#   AO_BIN=build/host-NAME/arch-ounce-host tests/shm-test.sh [image]
+#   AO_BIN=build/host-NAME/ubuntu-ounce-host tests/shm-test.sh [image]
 #
 # shmtest.c (no libc, a static PIE) is built with the NDK's clang into a
 # temporary directory that the loader mounts at /mnt/sd (-d). It runs under
@@ -40,10 +40,10 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 SRC=$HERE/shmtest.c
 ROOT=${AO_ROOT:-$HERE/..}
-[ -f "$ROOT/build/rootfs-m1.lximg" ] || ROOT=/home/desktop/Documents/arch-ounce
+[ -f "$ROOT/build/rootfs-m1.lximg" ] || ROOT=/home/desktop/Documents/ubuntu-ounce
 cd "$ROOT"
 IMG=${1:-build/rootfs-m1.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 T=$(mktemp -d "${TMPDIR:-/tmp}/shm-test.XXXXXX") || exit 1
 trap 'rm -rf "$T"' EXIT
 pass=0

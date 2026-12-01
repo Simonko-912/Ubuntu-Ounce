@@ -1,9 +1,9 @@
 #---------------------------------------------------------------------------------
-# arch-ounce-probe for Switch 2 (kaiHEN). Checks that Linux aarch64 ELF images
-# map and run natively, the technique the arch-ounce loader rests on.
+# ubuntu-ounce-probe for Switch 2 (kaiHEN). Checks that Linux aarch64 ELF images
+# map and run natively, the technique the ubuntu-ounce loader rests on.
 # Built with devkitPro devkitA64 and the Switch 2 devkit (ounce-devkit).
 #
-#   make            builds arch-ounce-probe.nro (build.sh puts the romfs in place first)
+#   make            builds ubuntu-ounce-probe.nro (build.sh puts the romfs in place first)
 #   make clean
 #---------------------------------------------------------------------------------
 .SUFFIXES:
@@ -15,14 +15,14 @@ endif
 TOPDIR ?= $(CURDIR)
 include $(DEVKITPRO)/libounce/switch2_rules
 
-TARGET		:=	arch-ounce-probe
+TARGET		:=	ubuntu-ounce-probe
 BUILD		:=	build
 SOURCES		:=	source
 DATA		:=
 INCLUDES	:=	source ../loader/src
 ROMFS		:=	romfs
-APP_TITLE	:=	arch-ounce probe
-APP_AUTHOR	:=	arch-ounce
+APP_TITLE	:=	ubuntu-ounce probe
+APP_AUTHOR	:=	ubuntu-ounce
 APP_VERSION	:=	0.1.0
 
 SHARED		:=	../loader/src

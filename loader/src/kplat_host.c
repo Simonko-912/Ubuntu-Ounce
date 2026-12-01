@@ -40,7 +40,7 @@ void klog(const char *fmt, ...)
     va_start(ap, fmt);
     vsnprintf(line, sizeof(line), fmt, ap);
     va_end(ap);
-    fprintf(stderr, "\033[2m[arch-ounce] %s\033[0m\n", line);
+    fprintf(stderr, "\033[2m[ubuntu-ounce] %s\033[0m\n", line);
 }
 
 void kcond_init(kcond_t *c)
@@ -173,7 +173,7 @@ static void *thread_entry(void *arg)
     if (tid <= 0 || tid >= AO_HOST_CTX_SLOTS) {
         /* entry.S could not find this thread's context: better to stop
          * here, saying why, than to run with another thread's. */
-        fprintf(stderr, "[arch-ounce] host thread id %ld is beyond the context table\n", tid);
+        fprintf(stderr, "[ubuntu-ounce] host thread id %ld is beyond the context table\n", tid);
         abort();
     }
     ao_host_ctx_table[tid] = (uint64_t)(uintptr_t)t;

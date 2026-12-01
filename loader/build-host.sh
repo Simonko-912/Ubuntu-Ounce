@@ -2,7 +2,7 @@
 # Builds the loader for the PC (a static aarch64 program that qemu-aarch64
 # runs):
 #
-#   loader/build-host.sh                     -> build/host/arch-ounce-host
+#   loader/build-host.sh                     -> build/host/ubuntu-ounce-host
 #
 # Every src/*.c is compiled except the console-only ones (*_nx.c) and the
 # probe's minireloc.c, so a new module needs no change here. Name a file
@@ -12,11 +12,11 @@
 #   AO_SKIP="a.c b.c"  leave these out (their hooks' weak defaults apply)
 #
 # Then, for example:
-#   qemu-aarch64 build/host/arch-ounce-host build/rootfs-m1.lximg /usr/bin/bash
+#   qemu-aarch64 build/host/ubuntu-ounce-host build/rootfs-m1.lximg /usr/bin/bash
 set -eu
 cd "$(dirname "$0")"
 . ../tools/ndk-env.sh
-OUT=${AO_OUT:-../build/host/arch-ounce-host}
+OUT=${AO_OUT:-../build/host/ubuntu-ounce-host}
 mkdir -p "$(dirname "$OUT")"
 S=src
 files=""

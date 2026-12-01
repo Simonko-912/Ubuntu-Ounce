@@ -5,7 +5,7 @@
  * wlan0 192.0.2.191/24 via 192.0.2.1, eth0 down): getifaddrs, the SIOCGIF*
  * ioctls on AF_UNIX and AF_NETLINK sockets, and NETLINK_ROUTE the ways
  * iproute2, GLib and Qt use it. One line per check, "ok" or "FAIL", then a
- * summary. Built by tests/net-if-test.sh against Arch's glibc. Linux's
+ * summary. Built by tests/net-if-test.sh against Ubuntu's glibc. Linux's
  * wireless.h clashes with glibc's net/if.h, so iwreq is spelled out. */
 #include <arpa/inet.h>
 #include <errno.h>

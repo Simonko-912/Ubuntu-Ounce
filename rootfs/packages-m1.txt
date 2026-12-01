@@ -1,5 +1,5 @@
 # Milestone 1: a shell and the base tools.
-filesystem
+base-files
 bash
 coreutils
 grep
@@ -8,11 +8,10 @@ gawk
 findutils
 diffutils
 less
-which
-procps-ng
+procps
 util-linux
 tar
 gzip
-xz
+xz-utils
 file
 nano

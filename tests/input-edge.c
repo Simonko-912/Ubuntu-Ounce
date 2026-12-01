@@ -264,7 +264,7 @@ static void check(void)
         expect("EVIOCGVERSION", sc(NR_ioctl, kbd, EVIOCGVERSION, (i64)&v, 0), 0);
         expect("evdev version", v, 0x010001);
         n = sc(NR_ioctl, kbd, EVIOCGNAME(256), (i64)buf, 0);
-        expect("EVIOCGNAME(event0) length", n, (i64)len("arch-ounce keyboard") + 1);
+        expect("EVIOCGNAME(event0) length", n, (i64)len("ubuntu-ounce keyboard") + 1);
         unsigned int rep[2] = {0, 0}, set[2] = {500, 50};
         expect("EVIOCGREP", sc(NR_ioctl, kbd, EVIOCGREP, (i64)rep, 0), 0);
         expect("REP_DELAY", rep[0], 250);
@@ -289,7 +289,7 @@ static void check(void)
     expect("event3 without a controller", open_path("/dev/input/event3", O_RDONLY), -ENODEV);
     expect("js0 without a controller", open_path("/dev/input/js0", O_RDONLY), -ENODEV);
     n = slurp("/proc/bus/input/devices", buf, sizeof(buf));
-    expect_text("/proc/bus/input/devices", buf, n, "N: Name=\"arch-ounce keyboard\"", 1);
+    expect_text("/proc/bus/input/devices", buf, n, "N: Name=\"ubuntu-ounce keyboard\"", 1);
     expect_text("/proc/bus/input/devices", buf, n, "H: Handlers=sysrq kbd leds event0", 1);
     expect_text("/proc/bus/input/devices before a controller", buf, n, "Nintendo", 0);
     n = sc(NR_readlinkat, AT_FDCWD, (i64)"/sys/class/input/event0", (i64)buf, sizeof(buf));
@@ -298,7 +298,7 @@ static void check(void)
     expect("/sys/class/input/event3 without a controller",
            sc(NR_readlinkat, AT_FDCWD, (i64)"/sys/class/input/event3", (i64)buf, sizeof(buf)), -ENOENT);
     n = slurp("/sys/dev/char/13:64/device/name", buf, sizeof(buf));
-    expect_text("/sys/dev/char/13:64/device/name", buf, n, "arch-ounce keyboard\n", 1);
+    expect_text("/sys/dev/char/13:64/device/name", buf, n, "ubuntu-ounce keyboard\n", 1);
 
     /* A Pro Controller connects (pad 1 pro). */
     wait_step("connect");

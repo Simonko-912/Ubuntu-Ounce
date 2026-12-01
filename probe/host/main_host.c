@@ -93,8 +93,8 @@ static void *test_thread(void *arg)
         {"1 synthetic: code and data side by side in the image region", pt_test_synthetic},
         {"2 region: permissions on the data", pt_test_region_perm},
         {"3 payload: a linked library and its patched instructions", pt_test_payload},
-        {"4 zlib: Arch Linux ARM's libz.so.1, natively", pt_test_zlib},
-        {"5 glibc: Arch's ld.so and libc.so.6 mapped", pt_test_glibc_map},
+        {"4 zlib: Ubuntu's libz.so.1, natively", pt_test_zlib},
+        {"5 glibc: Ubuntu's ld.so and libc.so.6 mapped", pt_test_glibc_map},
         {"6 scale: 256 images", pt_test_scale},
     };
     for (size_t i = 0; i < sizeof(tests) / sizeof(tests[0]); i++) {
@@ -118,7 +118,7 @@ int main(int argc, char **argv)
     }
     uintptr_t lo, hi;
     be_region_bounds(&lo, &hi);
-    pt_log("arch-ounce probe on the %s backend; image region %#lx-%#lx", be_name(), (unsigned long)lo,
+    pt_log("ubuntu-ounce probe on the %s backend; image region %#lx-%#lx", be_name(), (unsigned long)lo,
            (unsigned long)hi);
     int failures = 0;
     pthread_t th;

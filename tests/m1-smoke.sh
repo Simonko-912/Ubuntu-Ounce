@@ -1,5 +1,5 @@
 #!/bin/sh
-# Milestone 1's smoke test on the PC: Arch Linux ARM's bash and tools under
+# Milestone 1's smoke test on the PC: Ubuntu's bash and tools under
 # the loader (qemu-aarch64 runs it). Each case is a shell command and the
 # output it must print.
 #
@@ -7,7 +7,7 @@
 set -u
 cd "$(dirname "$0")/.."
 IMG=${1:-build/rootfs-m1.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 RUN="qemu-aarch64 $BIN $IMG"
 pass=0
 fail=0
@@ -32,7 +32,7 @@ check "command substitution" "aarch64" 'echo $(uname -m)'
 check "pipe" "3" 'printf "a\nb\nc\n" | wc -l'
 check "pipeline of three" "B" 'echo b | tr a-z A-Z | cat'
 check "exit status" "7" 'bash -c "exit 7"; echo $?'
-check "os-release" 'NAME="Arch Linux ARM"' 'grep ^NAME= /etc/os-release'
+check "os-release" 'NAME="Ubuntu"' 'grep ^NAME= /etc/os-release'
 check "redirection to a file" "hello" 'echo hello > /tmp/x && cat /tmp/x'
 check "append and wc" "2" 'echo a > /tmp/y; echo b >> /tmp/y; wc -l < /tmp/y'
 check "here-document" "line one" 'cat <<EOF

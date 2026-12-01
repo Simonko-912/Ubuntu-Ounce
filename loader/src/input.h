@@ -11,7 +11,7 @@
  *                 terminal's keyboard and pointer otherwise (display_nx.c's
  *                 mapping); + opens the menu.
  *   input_nx.c    the console: hid's keyboard, mouse and controllers, the
- *                 keyboard's LEDs, rumble, and arch-ounce.cfg's settings.
+ *                 keyboard's LEDs, rumble, and ubuntu-ounce.cfg's settings.
  *   input_host.c  the PC: the same states from the tests' AO_INPUT and
  *                 AO_DISPLAY_INPUT commands, and settings from AO_CFG.
  *   menu.c        the + menu, which the display draws over the screen.
@@ -40,7 +40,7 @@
 #include "display.h"
 
 /* ---- settings -------------------------------------------------------------- */
-/* arch-ounce.cfg's KEY=number on the console (the file in AO_CFG on the PC),
+/* ubuntu-ounce.cfg's KEY=number on the console (the file in AO_CFG on the PC),
  * or def. Read when asked: callers keep what they need. */
 int  ao_setting(const char *key, int def);
 

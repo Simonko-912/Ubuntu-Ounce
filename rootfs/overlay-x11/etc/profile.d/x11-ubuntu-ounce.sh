@@ -1,4 +1,4 @@
-# arch-ounce: what graphical programs need here (startx; /etc/X11/xorg.conf).
+# ubuntu-ounce: what graphical programs need here (startx; /etc/X11/xorg.conf).
 export NO_AT_BRIDGE=1             # no accessibility bus (no D-Bus session)
 export GTK_A11Y=none
 export GSETTINGS_BACKEND=memory   # no dconf service

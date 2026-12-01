@@ -1,8 +1,8 @@
-# Milestone 2: the network and pacman. Milestone 1's shell and base tools,
-# then pacman with Arch Linux ARM's keyring and the CA certificates, and the
-# network's own tools: ip and ss (iproute2), ping (iputils), and ifconfig,
-# route and netstat (net-tools).
-filesystem
+# Milestone 2: the network and apt. Milestone 1's shell and base tools,
+# then apt with Ubuntu's keyring and the CA certificates, and the network's
+# own tools: ip and ss (iproute2), ping (iputils-ping), and ifconfig, route
+# and netstat (net-tools).
+base-files
 bash
 coreutils
 grep
@@ -11,17 +11,17 @@ gawk
 findutils
 diffutils
 less
-which
-procps-ng
+procps
 util-linux
 tar
 gzip
-xz
+xz-utils
 file
 nano
-pacman
-archlinuxarm-keyring
+apt
+apt-utils
+ubuntu-keyring
 ca-certificates
 iproute2
-iputils
+iputils-ping
 net-tools

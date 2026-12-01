@@ -1,4 +1,4 @@
-# arch-ounce: Arch Linux ARM running under kaiHEN on a Switch 2.
+# ubuntu-ounce: Ubuntu running under kaiHEN on a Switch 2.
 export PS1='[\u@\h \W]\$ '
 alias ls='ls --color=auto'
 # glycin (GTK's image loader) runs its decoders without its bubblewrap

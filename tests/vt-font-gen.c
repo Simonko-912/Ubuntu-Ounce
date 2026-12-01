@@ -249,7 +249,7 @@ int main(int argc, char **argv)
            " * This license is available with a FAQ at: https://openfontlicense.org\n"
            " * (also https://scripts.sil.org/OFL). The font data in this file is a\n"
            " * Modified Version of the Font Software under that license; the rest of\n"
-           " * arch-ounce is MIT-licensed and only bundles it, as the OFL permits.\n"
+           " * ubuntu-ounce is MIT-licensed and only bundles it, as the OFL permits.\n"
            " * Noto is a trademark of Google LLC.\n"
            " */\n"
            "#include \"vt.h\"\n\n",

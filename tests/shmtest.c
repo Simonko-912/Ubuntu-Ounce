@@ -259,7 +259,7 @@ static int under_loader(void)
 {
     static char u[6 * 65];
     sc(NR_uname, (i64)u, 0, 0, 0, 0);
-    return has(u + 2 * 65, 64, "arch-ounce");
+    return has(u + 2 * 65, 64, "ubuntu-ounce");
 }
 
 /* Names in namespaces the PC shares when Linux runs (plain qemu-aarch64:

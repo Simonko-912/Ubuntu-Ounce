@@ -13,7 +13,7 @@
  * This license is available with a FAQ at: https://openfontlicense.org
  * (also https://scripts.sil.org/OFL). The font data in this file is a
  * Modified Version of the Font Software under that license; the rest of
- * arch-ounce is MIT-licensed and only bundles it, as the OFL permits.
+ * ubuntu-ounce is MIT-licensed and only bundles it, as the OFL permits.
  * Noto is a trademark of Google LLC.
  */
 #include "vt.h"

@@ -1,34 +1,32 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Build an lximg root file system image from Arch Linux ARM packages.
+"""Build an lximg root file system image from Ubuntu packages.
 
     python3 -I tools/mklximg.py --manifest m.json [--add DIR] -o rootfs.lximg
     python3 -I tools/mklximg.py --list rootfs.lximg [PATH]
 
 The packages (in the manifest's order: dependencies first) are read straight
-from their archives, so ownership and modes are kept without root, and no
-file is extracted on the PC. --add DIR lays a directory tree over the result
-(arch-ounce's own configuration files). Package install scripts and pacman's
-hooks do not run; what pacman itself needs from them is made here instead:
+from their .deb data archives, so ownership and modes are kept without root,
+and no file is extracted on the PC. --add DIR lays a directory tree over the
+result (ubuntu-ounce's own configuration files). Package maintainer scripts
+and apt's Post-Invoke steps do not run; what apt itself needs from them is
+made here instead:
 
-  - pacman's database of installed packages, /var/lib/pacman/local, from
-    each package's .PKGINFO, .MTREE and .INSTALL (the manifest's "explicit"
-    packages are installed explicitly, the rest as dependencies);
-  - the CA bundles in /etc/ca-certificates/extracted (what update-ca-trust
-    makes), from p11-kit's trust source: the trusted anchors, each bundle
-    with the anchors whose extended key usage allows its purpose;
-  - pacman's keyring in /etc/pacman.d/gnupg, made with the PC's gpg (as
-    pacman-key --init and --populate would), from the keyring packages.
-    No local master key is made: an image is shared, and its secret key
-    would be too. The keys the keyring package trusts get ultimate owner
-    trust instead of the master key's local signature, so packages they
-    sign are valid all the same. pacman-key --init on the console makes a
-    master key of its own at any time.
+  - dpkg's database of installed packages, /var/lib/dpkg/status, from each
+    package's control member and file list, with the md5sums the control
+    archive carries (the manifest's "explicit" packages are installed
+    explicitly, the rest as dependencies);
+  - the CA bundle in /etc/ssl/certs/ca-certificates.crt (what
+    update-ca-certificates makes), from the ca-certificates package's PEM
+    anchors in usr/share/ca-certificates, plus /etc/ssl/cert.pem beside it;
+  - apt's trust in /etc/apt/trusted.gpg.d stays as the ubuntu-keyring
+    package leaves it: its .gpg files are already there when the package is
+    laid out, so nothing else is needed. apt makes its own keyring of its
+    own when wanted (`apt-key` is in apt).
 
-With SOURCE_DATE_EPOCH set, all that is made here is dated by it, and gpg
-runs with its clock stopped there (or at the keyring files' time, if
-later), so the image depends only on the packages, the --add trees (times
-included) and the tools.
+With SOURCE_DATE_EPOCH set, all that is made here is dated by it, so the
+image depends only on the packages, the --add trees (times included) and the
+tools.
 
 lximg, version 1 (little-endian), read by loader/src/lximg.c:
 
@@ -65,7 +63,7 @@ import tempfile
 import time
 
 MAGIC = b"LXIMG\0\0\1"
-SKIP = {".PKGINFO", ".BUILDINFO", ".MTREE", ".INSTALL", ".CHANGELOG"}
+SKIP = {"debian-binary", "control.tar", "data.tar"}
 
 
 class Node:
@@ -122,32 +120,47 @@ class Tree:
         return parent.children.get(parts[-1]) if parent else None
 
 
-def parse_pkginfo(text):
-    """.PKGINFO's 'key = value' lines: {key: [values]}."""
-    out = {}
+def parse_control(text):
+    """The control member of a .deb: its first stanza as {key: [values]}
+    (continuation lines stay in the value of their key)."""
+    out, cur, key = {}, None, None
     for line in text.splitlines():
-        if line.startswith("#") or " = " not in line:
+        if not line.strip():
+            if cur:
+                break
             continue
-        k, v = line.split(" = ", 1)
-        out.setdefault(k.strip(), []).append(v)
+        if key is not None and line[:1] in (" ", "\t"):
+            cur[key][-1] += " " + line.strip()
+            continue
+        k, sep, v = line.partition(":")
+        if sep:
+            key = k.strip()
+            cur = out.setdefault(key, [])
+            cur.append(v.strip())
+        else:
+            key = None
     return out
 
 
 def add_package(tree, path):
-    """Adds a package's files; returns what pacman's database keeps of it."""
-    info = {"pkginfo": {}, "mtree": None, "install": None, "files": []}
-    with tarfile.open(path, "r:*") as t:
+    """Adds a package's files; returns what dpkg's database keeps of it."""
+    info = {"control": {}, "md5sums": {}, "conffiles": [], "files": []}
+    data, control = apt_fetch.deb_parts(path)
+    if "control" in control:
+        info["control"] = parse_control(control["control"])
+    if "md5sums" in control:
+        for line in control["md5sums"].splitlines():
+            md5, _, name = line.partition("  ")
+            if name:
+                info["md5sums"][name.strip()] = md5.strip()
+    if "conffiles" in control:
+        info["conffiles"] = [ln.strip() for ln in control["conffiles"].splitlines() if ln.strip()]
+    with data as t:
         for m in t:
             name = m.name
             while name.startswith("./"):
                 name = name[2:]
             name = "" if name == "." else name.strip("/")
-            if name == ".PKGINFO":
-                info["pkginfo"] = parse_pkginfo(t.extractfile(m).read().decode("utf-8", "replace"))
-            elif name == ".MTREE":
-                info["mtree"] = t.extractfile(m).read()
-            elif name == ".INSTALL":
-                info["install"] = t.extractfile(m).read()
             if name in SKIP:
                 continue
             if name:
@@ -225,7 +238,7 @@ def pacman_db(tree, pkgs, now):
             elif field == "REASON":
                 vals = [] if explicit else ["1"]
             elif field == "VALIDATION":
-                vals = ["pgp"]   # alarm_fetch.py checked every package's signature
+                vals = ["pgp"]   # apt_fetch.py checked every package's signature
             else:
                 vals = pi.get(key, [])
             if vals:
@@ -593,7 +606,7 @@ def list_image(path, sub):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--manifest", help="the package list from alarm_fetch.py --manifest")
+    ap.add_argument("--manifest", help="the package list from apt_fetch.py --manifest")
     ap.add_argument("--add", action="append", default=[], help="a directory laid over the packages")
     ap.add_argument("-o", "--output")
     ap.add_argument("--list", metavar="IMAGE")

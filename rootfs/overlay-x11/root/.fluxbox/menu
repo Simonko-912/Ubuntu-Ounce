@@ -1,5 +1,5 @@
-# arch-ounce: the desktop's menu (a tap on the desktop).
-[begin] (arch-ounce)
+# ubuntu-ounce: the desktop's menu (a tap on the desktop).
+[begin] (ubuntu-ounce)
 [encoding] {UTF-8}
   [exec] (Terminal) {xterm -fa Monospace -fs 11}
   [exec] (Clock) {xclock}

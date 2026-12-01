@@ -14,7 +14,7 @@
 set -u
 cd "$(dirname "$0")/.."
 IMG=${1:-build/rootfs-m1.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 W=build/hostfs-test
 D=$W/sd
 pass=0
@@ -62,7 +62,7 @@ guest "statfs" "yes" 'df /mnt/sd | tail -1 | grep -q "[0-9]" && echo yes'
 
 echo "== writing"
 guest "cp onto the card" "ok" 'cp /etc/os-release /mnt/sd/copied && echo ok'
-check "  host sees the copy" 'NAME="Arch Linux ARM"' "$(grep '^NAME=' "$D/copied")"
+check "  host sees the copy" 'NAME="Ubuntu"' "$(grep '^NAME=' "$D/copied")"
 guest "cp big file within the card" "ok" 'cp /mnt/sd/big.bin /mnt/sd/sub/big-copy.bin && echo ok'
 check "  host's copy is whole" "$big_sum" "$(sha256sum < "$D/sub/big-copy.bin" | cut -d' ' -f1)"
 guest "cp from the card into the root" "ok" 'cp /mnt/sd/big.bin /root/x && cmp /root/x /mnt/sd/big.bin && echo ok'

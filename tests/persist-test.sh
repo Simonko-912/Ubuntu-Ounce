@@ -14,7 +14,7 @@
 set -u
 cd "$(dirname "$0")/.."
 IMG=${1:-build/rootfs-m1.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 W=build/persist-test
 STATE=$W/state
 pass=0
@@ -354,7 +354,7 @@ rm -f "$IMG2"
 
 echo "== pacman reinstalls packages; a restart keeps them whole"
 M2=build/rootfs-m2.lximg
-PKGS=$HOME/.cache/arch-ounce/pkg
+PKGS=$HOME/.cache/ubuntu-ounce/pkg
 if [ -f "$M2" ] && [ -f "$PKGS/nano-9.3-1-aarch64.pkg.tar.xz" ] && [ -f "$PKGS/which-2.25-1-aarch64.pkg.tar.xz" ]; then
     mkdir -p "$W/pkgs"
     cp "$PKGS"/nano-9.3-1-aarch64.pkg.tar.xz* "$PKGS"/which-2.25-1-aarch64.pkg.tar.xz* "$W/pkgs/"

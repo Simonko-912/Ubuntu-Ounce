@@ -4,14 +4,14 @@
 #
 #   tests/localterm-test.sh [image]     (default build/rootfs-m1.lximg)
 #
-# AO_BIN picks the loader (default build/host/arch-ounce-host); OUT the
+# AO_BIN picks the loader (default build/host/ubuntu-ounce-host); OUT the
 # directory for the screenshots and text dumps (default build/localterm-test).
 # Each check reads VT 1's text (the "dumptext" command); the screenshots
 # (PPM, and PNG when python3 is there) are for looking at.
 set -u
 cd "$(dirname "$0")/.."
 IMG=${1:-build/rootfs-m1.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 OUT=${OUT:-build/localterm-test}
 PORT=${PORT:-$((24000 + $$ % 1000))}
 rm -rf "$OUT"
@@ -80,7 +80,7 @@ EOF
     fi
 }
 
-check "a prompt on VT 1" wait_screen 'root@alarm' 60
+check "a prompt on VT 1" wait_screen 'root@ubuntu' 60
 check "no escape residue in the prompt" sh -c "! grep -Eq '\\]0;|2004[hl]|\\[\\?|\\[0m|\\[01;' '$OUT/wait.txt'"
 
 say 'text echo hi\n'
@@ -112,10 +112,10 @@ check "history with the Up key" wait_screen '^fixed$' 20
 
 # less: the alternate screen, then back.
 say 'text less /etc/os-release\n'
-check "less shows the file" wait_screen 'NAME="Arch Linux ARM"' 20
+check "less shows the file" wait_screen 'NAME="Ubuntu"' 20
 shot less
 say 'text q'
-check "back from less" wait_screen '^\[?root@alarm' 20
+check "back from less" wait_screen '^\[?root@ubuntu' 20
 
 # nano: an ncurses program; Ctrl-X leaves it.
 say 'text nano /etc/hostname\n'
@@ -124,14 +124,14 @@ shot nano
 say 'key KEY_LEFTCTRL 1'
 say 'text x'
 say 'key KEY_LEFTCTRL 0'
-check "nano quits with Ctrl-X" wait_screen '^\[?root@alarm' 20
+check "nano quits with Ctrl-X" wait_screen '^\[?root@ubuntu' 20
 
 # top: a full-screen procps program; q quits.
 say 'text top -d 1\n'
 check "top starts" wait_screen 'Tasks:' 20
 shot top
 say 'text q'
-check "top quits" wait_screen '^\[?root@alarm' 20
+check "top quits" wait_screen '^\[?root@ubuntu' 20
 
 # A klog-style line arrives while a prompt is being edited: it goes above
 # the prompt, and the typed line still runs.

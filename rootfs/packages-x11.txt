@@ -3,7 +3,7 @@
 # fluxbox (and twm), xterm, a few X tools and GTK 3's demos (GTK 3 does not
 # start yet: the loader cannot map libglycin). rootfs/overlay-x11
 # configures them; tests/x11-test.sh says how to build the image.
-filesystem
+base-files
 bash
 coreutils
 grep
@@ -12,26 +12,22 @@ gawk
 findutils
 diffutils
 less
-which
-procps-ng
+procps
 util-linux
 tar
 gzip
-xz
+xz-utils
 file
 nano
-xorg-server
-xf86-video-fbdev
-xf86-input-evdev
-xorg-xinit
-xorg-xauth
+xserver-xorg
+xserver-xorg-video-fbdev
+xserver-xorg-input-evdev
+xinit
+xauth
 xterm
-xorg-twm
+twm
 fluxbox
-xorg-xsetroot
-xorg-xclock
-xorg-xdpyinfo
-xorg-xev
-xorg-xwininfo
-xorg-xwd
-gtk3-demos
+x11-xserver-utils
+x11-utils
+x11-apps
+gtk-3-examples

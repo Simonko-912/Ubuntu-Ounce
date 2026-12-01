@@ -1,4 +1,4 @@
 #!/bin/sh
-# arch-ounce: the X server that startx and xinit start. -dumbSched: the
+# ubuntu-ounce: the X server that startx and xinit start. -dumbSched: the
 # smart scheduler's timer signal never arrives here.
 exec /usr/lib/Xorg -nolisten tcp -dumbSched "$@"

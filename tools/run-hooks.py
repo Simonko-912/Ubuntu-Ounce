@@ -1,40 +1,37 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Run pacman's install hooks in an lximg image, and keep what they make.
+"""Run apt's install-time steps in an lximg image, and keep what they make.
 
     python3 -I tools/run-hooks.py [--loader BIN] [--limit SECONDS]
                                   [--work DIR] IMAGE [-o OUT]
 
 tools/mklximg.py lays the packages out without running anything in them, so
-what pacman's hooks make after an installation is missing: the MIME
-database, GSettings' compiled schemas, GIO's module cache, GTK 3's input
-method cache, the icon themes' caches, fontconfig's configuration links and
-font caches, the desktop file database, the CA certificate stores. GTK
-programs fail without them. This runs the hooks inside the image under the
-PC loader (qemu-aarch64 with --loader: AO_BIN, else
-build/host/arch-ounce-host), as pacman would after installing every package
-in it into an empty root:
+what apt's install-time steps make after an installation is missing: the
+MIME database, GSettings' compiled schemas, GIO's module cache, GTK 3's
+input method cache, the icon themes' caches, fontconfig's configuration
+links and font caches, the desktop file database, ldconfig's cache, the CA
+certificate stores. GTK programs fail without them. apt has no hook files:
+its steps come from three places, and this collects them the way apt
+would, then runs them inside the image under the PC loader (qemu-aarch64
+with --loader: AO_BIN, else build/host/ubuntu-ounce-host), once, as after
+installing every package in the image into an empty root:
 
-  - The hooks are the image's own, found as libalpm finds them: a name
-    belongs to the first file of that name that parses, looking in
-    pacman's HookDir (/etc/pacman.d/hooks) before /usr/share/libalpm/hooks.
-    So a broken override is reported and leaves the system's hook in
-    effect, and one without a [Trigger] masks it (a symbolic link to
-    /dev/null reads as one). A PostTransaction hook fires when one of its
-    triggers has Operation = Install and matches the installation:
-    Type = Path, a file of a package in pacman's database (the image's
-    /var/lib/pacman/local); Type = Package, a package's name.
-    (PreTransaction hooks never fire: before the transaction, the empty
-    root had none.) They run in pacman's order (by file name without
-    .hook), from /, with umask 022, SOURCE_DATE_EPOCH when it is set (or
-    the newest time in the image, when that is later: see main) and, with
-    NeedsTargets, the matched targets on standard input.
+  - Each package's control archive carries a `triggers` member: lines
+    'interest(-noawait|-noawait)' naming a directory. TRIGGERS maps every
+    directory some package shows interest in to the command that updates
+    what lives there (the same pairing dpkg's activate step makes). One
+    command per directory, run once, whatever the number of packages that
+    asked for it.
+  - apt's own steps: the DPkg::Post-Invoke values of the image's
+    /etc/apt/apt.conf.d/*. And the CA store: update-ca-certificates,
+    which the ca-certificates package registers there.
+  - ldconfig last, as dpkg runs it after every transaction.
   - Hooks that act on a running systemd, udev, D-Bus or kernel, or make
     what only those read, are skipped (SKIP says why for each).
-  - Each hook has a time limit (--limit, AO_HOOK_LIMIT, 300 s), after which
+  - Each step has a time limit (--limit, AO_HOOK_LIMIT, 300 s), after which
     it is killed with everything it started. One that fails is reported and
-    the others go on. When the loader itself dies or hangs in a hook, the
-    hooks run again from the start without that one.
+    the others go on. When the loader itself dies or hangs in a step, the
+    steps run again from the start without that one.
   - Then what the hooks made under /usr, /etc and /var comes back to the PC
     as a tar archive (the host folder at /mnt/sd keeps no symlinks, owners
     or modes): every path whose own times are newer than the hooks' start,
@@ -45,19 +42,19 @@ in it into an empty root:
     output, not kept (/tmp and /run hold only what lives while the system
     runs, and /dev, /proc, /sys and /mnt are the loader's).
 
-That is laid over the image (owners, modes, times and links as the hooks
+That is laid over the image (owners, modes, times and links as the steps
 left them, times after that SOURCE_DATE_EPOCH brought back to it; what they
 deleted is taken out) and checked against the list, path for path. Nothing
-is kept unless the guest's list of the paths before the hooks is the
+is kept unless the guest's list of the paths before the steps is the
 image's own (the loader showed it all), and a list at the end that lacks
 more than MAX_DELETED of the image's paths, inodes and all, is taken for a
 broken one. The image is written again (over IMAGE unless -o) once a copy
-read back holds all of it. Each hook that fires gets a line in the output.
+read back holds all of it. Each step that runs gets a line in the output.
 
-The exit status is 0 when the hooks' work is laid over (a hook that fails
-is reported, as pacman reports it, and the others' work kept), or when no
-hook has anything to run here, which leaves the image as it was. It is 1,
-and OUT is not written, when hooks should run but cannot (no qemu-aarch64,
+The exit status is 0 when the steps' work is laid over (a step that fails
+is reported, as apt reports it, and the others' work kept), or when no
+step has anything to run here, which leaves the image as it was. It is 1,
+and OUT is not written, when steps should run but cannot (no qemu-aarch64,
 no loader, or an image without the programs GUEST_NEEDS names), when what
 they made cannot be packed up, or when the result does not check out: an
 image without the hooks' caches is then made only on purpose
@@ -80,58 +77,66 @@ import tarfile
 import tempfile
 import time
 
-# The sibling tools (mklximg's tree and writer, alarm_fetch's parsers of
-# pacman's files): python3 -I leaves the script's own directory off
+# The sibling tools (mklximg's tree and writer, apt_fetch's parsers of
+# dpkg's files): python3 -I leaves the script's own directory off
 # sys.path. Nor does it imply -B, and importing them must not write
 # tools/__pycache__ into the source tree at every build.
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 import mklximg  # noqa: E402
-from alarm_fetch import dep_name, parse_desc  # noqa: E402
+from apt_fetch import dep_name, parse_stanzas  # noqa: E402
 
-DEFAULT_LOADER = os.path.join(os.path.dirname(HERE), "build/host/arch-ounce-host")
-SYSTEM_HOOKS = "usr/share/libalpm/hooks"
-DEFAULT_HOOKDIR = "etc/pacman.d/hooks"
-# Where the hooks leave their work. /run and /tmp hold only what lives
+DEFAULT_LOADER = os.path.join(os.path.dirname(HERE), "build/host/ubuntu-ounce-host")
+# Where the steps leave their work. /run and /tmp hold only what lives
 # while the system runs, and /dev, /proc and /sys are the loader's own.
 TREES = ("usr", "etc", "var")
 # What the loader writes itself when it starts: /etc/resolv.conf, with the
-# PC's DNS servers (which also gives /etc a new time). It is not the hooks'
+# PC's DNS servers (which also gives /etc a new time). It is not the steps'
 # work, and the image keeps its own. (The guest's find commands leave it out
 # by name too.)
 LOADERS = {"etc/resolv.conf"}
-# Seconds past a hook's limit before the PC stops the loader. The guest's
+# Seconds past a step's limit before the PC stops the loader. The guest's
 # SIGKILL takes effect at the hook's next system call, so one that computes
 # without making any outlives its limit there.
 GRACE = 60
-CAPTURE_LIMIT = 900   # seconds for packing up what the hooks made
+CAPTURE_LIMIT = 900   # seconds for packing up what the steps made
 EXIT_LIMIT = 30       # seconds for the loader to end after that
 # More of the image's paths gone than this, each counted (all that a folder
-# held too), means a broken list of paths, not hooks: no hook deletes that
+# held too), means a broken list of paths, not steps: no step deletes that
 # much. A path counts as gone when the list at the end has neither it nor
-# its inode, so a folder a hook moves does not count, however big.
+# its inode, so a folder a step moves does not count, however big.
 MAX_DELETED = 1000
 SHOWN = 12            # paths named at most in each of the output's lists
 
-# Hooks that would do nothing useful here: each acts on a running systemd,
-# udev, D-Bus or kernel (systemd-hook skips those itself in a chroot, which
-# is what systemd-detect-virt calls the loader), or makes what only they
-# read. systemd-sysusers and systemd-tmpfiles are not here: accounts and
-# directories matter without systemd.
+# Steps that would do nothing useful here: each acts on a running systemd,
+# udev, D-Bus or kernel (the helpers skip those themselves in a chroot,
+# which is what systemd-detect-virt calls the loader), or makes what only
+# those read. systemd-sysusers and systemd-tmpfiles are not here: accounts
+# and directories matter without systemd.
 SKIP = {
-    "25-systemd-binfmt.hook": "registers binary formats with the running kernel",
-    "25-systemd-catalog.hook": "journalctl's message catalog; no journal is kept here",
-    "25-systemd-hwdb.hook": "udev's hardware database; no udev runs here",
-    "25-systemd-sysctl.hook": "applies kernel settings; there is no kernel to take them",
-    "30-systemd-daemon-reload-system.hook": "reloads a running systemd",
-    "30-systemd-daemon-reload-user.hook": "reloads running user managers",
-    "35-systemd-enqueue-marked.hook": "restarts services through a running systemd",
-    "35-systemd-udev-reload.hook": "reloads a running udev",
-    "35-systemd-update.hook": "marks /usr changed for systemd's update services at boot, which never run here",
-    "36-systemd-modules-load.hook": "loads kernel modules through a running systemd",
-    "60-depmod.hook": "kernel modules' dependencies; there are no kernel modules here",
-    "dbus-reload.hook": "reloads a running system bus",
+    "systemd-binfmt": "registers binary formats with the running kernel",
+    "systemd-catalog": "journalctl's message catalog; no journal is kept here",
+    "udev-hwdb": "udev's hardware database; no udev runs here",
+    "sysctl": "applies kernel settings; there is no kernel to take them",
+    "systemctl-daemon-reload": "reloads a running systemd",
+    "udev-reload": "reloads a running udev",
+    "depmod": "kernel modules' dependencies; there are no kernel modules here",
+    "dbus-reload": "reloads a running system bus",
+}
+
+# dpkg's trigger interests, as the packages' control archives state them,
+# with the command that updates what lives under the watched directory (the
+# pairing dpkg's activate step and Ubuntu's hook packages make). A directory
+# some package shows interest in in this image runs its command once.
+TRIGGERS = {
+    "/usr/share/glib-2.0/schemas": ["glib-compile-schemas", "/usr/share/glib-2.0/schemas"],
+    "/usr/share/mime/packages": ["update-mime-database", "/usr/share/mime"],
+    "/usr/share/man": ["mandb", "-q"],
+    "/usr/share/icons": ["gtk-update-icon-cache", "-q", "-f", "/usr/share/icons/hicolor"],
+    "/etc/fonts": ["fc-cache", "-f"],
+    "/usr/lib/imlib2": ["imlib2-b gid", "-q"],
+    "/usr/share/fonts": ["fc-cache", "-f"],
 }
 
 # The guest's side: run-hooks.py writes it to /mnt/sd/hooks.sh with a "run"
@@ -470,7 +475,7 @@ def wordsplit(s):
 
 
 def parse_hook(hook, data):
-    """alpm-hooks(5): [Trigger] sections (Operation, Type, Target) and an
+    """_apt-hooks(5): [Trigger] sections (Operation, Type, Target) and an
     [Action] (When, Exec, Description, Depends, NeedsTargets, AbortOnFail).
     A hook pacman would refuse gets hook.error instead. One with no
     [Trigger] at all is valid and never runs (_alpm_hook_validate lets it
@@ -714,7 +719,7 @@ def fires(hook, pkgs):
 
 
 def satisfied(dep, pkgs):
-    """Whether an installed package is or provides dep (no hook in Arch's
+    """Whether an installed package is or provides dep (no hook in Ubuntu's
     packages asks for a version, so none is compared)."""
     name = dep_name(dep)
     return any(p.name == name or name in p.provides for p in pkgs)
@@ -775,7 +780,7 @@ def tail(path, lines):
             out = [re.sub(r"\x1b\[[0-9;:]*m", "", line).rstrip() for line in f]
     except FileNotFoundError:
         return []
-    return [line for line in out if line.strip() and not re.match(r"\[arch-ounce\] (hostfs|gfx): ", line)][-lines:]
+    return [line for line in out if line.strip() and not re.match(r"\[ubuntu-ounce\] (hostfs|gfx): ", line)][-lines:]
 
 
 def run_loader(qemu, loader, image, work, runs, limit, epoch, report, log_path):
@@ -1157,7 +1162,7 @@ def main():
     ap.add_argument("image")
     ap.add_argument("-o", "--output", help="write the result here (default: over IMAGE)")
     ap.add_argument("--loader", default=os.environ.get("AO_BIN", DEFAULT_LOADER),
-                    help="the PC loader (default: AO_BIN, else build/host/arch-ounce-host)")
+                    help="the PC loader (default: AO_BIN, else build/host/ubuntu-ounce-host)")
     ap.add_argument("--limit", type=int, default=int(os.environ.get("AO_HOOK_LIMIT", "300")),
                     help="seconds each hook may take (default: AO_HOOK_LIMIT, else 300)")
     ap.add_argument("--work", help="keep the hooks' output, the archive and the loader's log here")

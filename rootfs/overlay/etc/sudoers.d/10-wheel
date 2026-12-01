@@ -1,3 +1,3 @@
-## arch-ounce: members of the group wheel may run any command as any user
-## (useradd -m -G wheel NAME; then "sudo pacman -S ..." works as on Arch).
+## ubuntu-ounce: members of the group wheel may run any command as any user
+## (useradd -m -G wheel NAME; then "sudo apt install ..." works as on Ubuntu).
 %wheel ALL=(ALL:ALL) ALL

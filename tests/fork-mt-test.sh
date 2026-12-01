@@ -2,7 +2,7 @@
 # fork from a multithreaded program under the loader (proc.c holds the
 # parent's other threads while the child runs in its memory), on the PC:
 #
-#   AO_BIN=build/host-NAME/arch-ounce-host tests-new/fork-mt-test.sh [image]
+#   AO_BIN=build/host-NAME/ubuntu-ounce-host tests-new/fork-mt-test.sh [image]
 #
 # fork-mt.c (no libc, a static PIE) is built with the NDK's clang into a
 # temporary directory that the loader mounts at /mnt/sd (-d). It runs under
@@ -29,10 +29,10 @@ SRC=$HERE/fork-mt.c
 # The project (its build/ has the images): the parent of this directory,
 # or AO_ROOT (a work copy's tests-new/ has none next to it).
 ROOT=${AO_ROOT:-$HERE/..}
-[ -f "$ROOT/build/rootfs-m1.lximg" ] || ROOT=/home/desktop/Documents/arch-ounce
+[ -f "$ROOT/build/rootfs-m1.lximg" ] || ROOT=/home/desktop/Documents/ubuntu-ounce
 cd "$ROOT"
 IMG=${1:-build/rootfs-m1.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 T=$(mktemp -d "${TMPDIR:-/tmp}/fork-mt.XXXXXX")
 trap 'rm -rf "$T"' EXIT
 pass=0

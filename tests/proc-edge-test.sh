@@ -2,7 +2,7 @@
 # Processes, signals and terminals as Qt and KDE programs use them
 # (proc-edge.c), on the PC:
 #
-#   AO_BIN=build/host-NAME/arch-ounce-host tests/proc-edge-test.sh [image]
+#   AO_BIN=build/host-NAME/ubuntu-ounce-host tests/proc-edge-test.sh [image]
 #
 # proc-edge.c (no libc, a static PIE) is built with the NDK's clang into a
 # temporary directory that the loader mounts at /mnt/sd (-d). Its cases run
@@ -24,10 +24,10 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 SRC=$HERE/proc-edge.c
 ROOT=${AO_ROOT:-$HERE/..}
-[ -f "$ROOT/build/rootfs-m1.lximg" ] || ROOT=/home/desktop/Documents/arch-ounce
+[ -f "$ROOT/build/rootfs-m1.lximg" ] || ROOT=/home/desktop/Documents/ubuntu-ounce
 cd "$ROOT"
 IMG=${1:-build/rootfs-m1.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 T=$(mktemp -d "${TMPDIR:-/tmp}/proc-edge.XXXXXX") || exit 1
 trap 'rm -rf "$T"' EXIT
 pass=0

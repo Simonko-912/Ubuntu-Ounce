@@ -8,22 +8,22 @@
 #
 #   tests/net-if-test.sh [image]     (default build/rootfs-full.lximg)
 #
-#   AO_BIN=path    the loader (default build/host/arch-ounce-host)
+#   AO_BIN=path    the loader (default build/host/ubuntu-ounce-host)
 #
 # The test programs (net-if/*.c) are glibc programs, built here against
-# Arch Linux ARM's own glibc and GLib from the package cache
-# (~/.cache/arch-ounce/pkg, which every image build fills) with the PC's
-# clang and the NDK's ld.lld; they run from /mnt/sd (-d). Arch's own tools
+# Ubuntu's own glibc and GLib from the package cache
+# (~/.cache/ubuntu-ounce/pkg, which every image build fills) with the PC's
+# clang and the NDK's ld.lld; they run from /mnt/sd (-d). Ubuntu's own tools
 # follow when the image has them (iproute2, iputils and net-tools are in
 # packages-m2.txt and packages-full.txt): ip, ss, ping, ifconfig, route.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=${AO_ROOT:-$HERE/..}
-[ -f "$ROOT/build/rootfs-full.lximg" ] || ROOT=/home/desktop/Documents/arch-ounce
+[ -f "$ROOT/build/rootfs-full.lximg" ] || ROOT=/home/desktop/Documents/ubuntu-ounce
 cd "$ROOT"
 IMG=${1:-build/rootfs-full.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
-CACHE=${AO_PKG_CACHE:-$HOME/.cache/arch-ounce/pkg}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
+CACHE=${AO_PKG_CACHE:-$HOME/.cache/ubuntu-ounce/pkg}
 T=$(mktemp -d "${TMPDIR:-/tmp}/net-if.XXXXXX") || exit 1
 trap 'rm -rf "$T"' EXIT
 export AO_NETFIX=$HERE/net-if/console.net
@@ -59,36 +59,37 @@ want() {
     ok "$name"
 }
 
-# ---- the test programs, against Arch's glibc ---------------------------------
-pick() { ls "$CACHE"/"$1"-[0-9]*-aarch64.pkg.tar.* 2>/dev/null | grep -v '\.sig$' | sort -V | tail -1; }
+# ---- the test programs, against Ubuntu's glibc ---------------------------------
+pick() { ls "$CACHE"/"$1"_*.deb 2>/dev/null | sort -V | tail -1; }
 S=$T/sysroot
 mkdir -p "$S" "$T/sd"
-for p in glibc linux-api-headers glib2; do
+for p in libc6 libc6-dev linux-libc-dev libglib2.0-0t64 libglib2.0-dev; do
     f=$(pick "$p")
     if [ -z "$f" ]; then
         echo "FAIL  no $p package in $CACHE (build an image first: tools/build-rootfs.sh)"
         exit 1
     fi
-    tar -xf "$f" -C "$S" usr 2>/dev/null
+    bsdtar -xOf "$f" data.tar.zst | zstd -dc | tar -xf - -C "$S" ./usr 2>/dev/null
 done
-ln -s usr/lib "$S/lib"   # (the filesystem package's link: libc.so names /lib/ld-linux-aarch64.so.1)
+ln -sfn usr/lib "$S/lib"   # (base-files' link: libc.so names /lib/ld-linux-aarch64.so.1)
+L=$S/usr/lib/aarch64-linux-gnu
 NDK_BIN=$T/ndk-bin . "$ROOT/tools/ndk-env.sh"
 if ! command -v clang >/dev/null; then
     echo "FAIL  needs the PC's clang (for --target=aarch64-linux-gnu)"
     exit 1
 fi
-# (--gcc-toolchain: never a cross GCC the PC may have, whose libraries are not Arch Linux ARM's)
+# (--gcc-toolchain: never a cross GCC the PC may have, whose libraries are not Ubuntu's)
 CC="clang --target=aarch64-linux-gnu --sysroot=$S --gcc-toolchain=$S -fuse-ld=lld -B$NDK_BIN -nostartfiles -nodefaultlibs -fPIE -pie
     -mno-outline-atomics -O1 -Wall -Wno-unused-result -Wl,-z,max-page-size=65536 -Wl,-z,separate-loadable-segments
-    -Wl,--dynamic-linker=/usr/lib/ld-linux-aarch64.so.1"
-GLIB="-I$S/usr/include/glib-2.0 -I$S/usr/lib/glib-2.0/include -L$S/usr/lib -lgio-2.0 -lgobject-2.0 -lglib-2.0
+    -Wl,--dynamic-linker=/lib/ld-linux-aarch64.so.1"
+GLIB="-I$S/usr/include/glib-2.0 -I$S/usr/include/aarch64-linux-gnu/glib-2.0 -L$L -lgio-2.0 -lgobject-2.0 -lglib-2.0
     -Wl,--allow-shlib-undefined"
 for t in gnet gv6 nettest icmptest gmon; do
     extra=""
     [ "$t" = gmon ] && extra=$GLIB
     # shellcheck disable=SC2086
-    if ! $CC -o "$T/sd/$t" "$S/usr/lib/Scrt1.o" "$S/usr/lib/crti.o" "$HERE/net-if/$t.c" $extra -lc \
-        "$S/usr/lib/crtn.o" 2>"$T/cc"; then
+    if ! $CC -o "$T/sd/$t" "$L/Scrt1.o" "$L/crti.o" "$HERE/net-if/$t.c" $extra -lc \
+        "$L/crtn.o" 2>"$T/cc"; then
         bad "build $t" "$T/cc"
         exit 1
     fi
@@ -172,11 +173,11 @@ run 120 /usr/bin/bash -c '
     kill $pid'
 want "a listener in /proc/net/tcp, with the inode of its fd" "same inode"
 
-# ---- Arch's own tools -----------------------------------------------------------
+# ---- Ubuntu's own tools -----------------------------------------------------------
 if ! run 60 /usr/bin/bash -c 'command -v ip && command -v ping && command -v ss && command -v ifconfig' >/dev/null; then
     echo "skip  ip, ss, ping, ifconfig: not in $IMG (iproute2, iputils and net-tools; rebuild it)"
 else
-    echo "== Arch's network tools"
+    echo "== Ubuntu's network tools"
     run 120 /usr/bin/bash -c 'ip -br addr; ip -br link; ip route; ip -6 route; ip route get 1.1.1.1 | head -1'
     want "ip addr, link, route, route get" \
         "lo               UNKNOWN        127.0.0.1/8 ::1/128 " \

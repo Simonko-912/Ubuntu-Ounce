@@ -18,7 +18,7 @@ int k_trace;
 /* System calls made so far (fbdev.c: has anything been drawn this frame?). */
 volatile uint64_t k_syscall_count;
 
-static const char *g_hostname = "alarm";
+static const char *g_hostname = "ubuntu";
 
 /* ---- guest memory ------------------------------------------------------ */
 
@@ -138,8 +138,8 @@ static long sys_uname(uint64_t ubuf)
     memset(&u, 0, sizeof(u));
     strcpy(u.sysname, "Linux");
     snprintf(u.nodename, sizeof(u.nodename), "%s", g_hostname);
-    strcpy(u.release, "6.12.0-arch-ounce");
-    strcpy(u.version, "#1 SMP PREEMPT arch-ounce loader on Horizon");
+    strcpy(u.release, "6.12.0-ubuntu-ounce");
+    strcpy(u.version, "#1 SMP PREEMPT ubuntu-ounce loader on Horizon");
     strcpy(u.machine, "aarch64");
     strcpy(u.domainname, "(none)");
     return copy_to_user(ubuf, &u, sizeof(u)) ? -LX_EFAULT : 0;
@@ -634,7 +634,7 @@ long k_syscall(ao_thread *th, uint64_t nr, uint64_t a0, uint64_t a1, uint64_t a2
     case NR_epoll_pwait: return sys_epoll_pwait(th, (int)A0, A1, (int)A2, (int)A3);
     case NR_epoll_pwait2: return sys_epoll_pwait2(th, (int)A0, A1, (int)A2, A3);
 
-    /* arch-ounce's own: the guest Vulkan driver asks for the GPU (gpu_nx.c;
+    /* ubuntu-ounce's own: the guest Vulkan driver asks for the GPU (gpu_nx.c;
      * -ENOSYS without it, as on Linux) */
     case AO_NR_HOSTCALL: return ao_hostcall(th, A0, A1, A2, A3);
     }

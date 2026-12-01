@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: MIT
  *
- * libvulkan_ounce.so: arch-ounce's guest Vulkan driver (milestone G1, no
+ * libvulkan_ounce.so: ubuntu-ounce's guest Vulkan driver (milestone G1, no
  * window system of its own yet). A glibc aarch64 library, built by
- * gpu/build.sh against Arch Linux ARM's glibc.
+ * gpu/build.sh against Ubuntu's glibc.
  *
- * Arch's Khronos loader (vulkan-icd-loader) finds it through
- * /usr/share/vulkan/icd.d/ounce_icd.aarch64.json. It asks arch-ounce's
+ * Ubuntu's Khronos loader (vulkan-icd-loader) finds it through
+ * /usr/share/vulkan/icd.d/ounce_icd.aarch64.json. It asks ubuntu-ounce's
  * loader for OunceVK's entry points with one system call (AO_NR_HOSTCALL,
  * gpu/ao_gpu_abi.h) and hands them on: OunceVK runs in the same address
  * space, and its handles pass through unchanged (its objects start with
@@ -25,7 +25,7 @@
  * callbacks, nothing for a fork child) are what this driver hands on.
  *
  * Where there is no GPU (the PC loader, Linux itself, an NRO built without
- * it, or no gpu=1 in arch-ounce.cfg) the system call answers ENOSYS: the
+ * it, or no gpu=1 in ubuntu-ounce.cfg) the system call answers ENOSYS: the
  * driver lists no extensions and its vkCreateInstance says
  * VK_ERROR_INCOMPATIBLE_DRIVER, so that the Khronos loader leaves it out
  * (and fails vkCreateInstance with that when no other driver is there).
@@ -64,7 +64,7 @@ static void tell(int err)
         return;
     if (err == ENOSYS) {
         fprintf(stderr, "libvulkan_ounce: no GPU here: the system call answered ENOSYS (the PC loader, an NRO built "
-                        "with AO_GPU=0, or no gpu=1 in arch-ounce.cfg)\n");
+                        "with AO_GPU=0, or no gpu=1 in ubuntu-ounce.cfg)\n");
         return;
     }
     char info[256] = "";

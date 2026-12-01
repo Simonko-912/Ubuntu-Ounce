@@ -5,7 +5,7 @@
  * devkit's Vulkan driver (Mesa's NVK with a Switch 2 backend), is linked
  * into the NRO; the guest driver /usr/lib/libvulkan_ounce.so reaches it
  * through one system call, AO_NR_HOSTCALL (gpu/ao_gpu_abi.h). It is off
- * unless arch-ounce.cfg says gpu=1.
+ * unless ubuntu-ounce.cfg says gpu=1.
  *
  * The GPU thread. OunceVK ties the GPU to the thread that enumerates the
  * physical devices first, and closes it when its last VkInstance goes. So
@@ -81,7 +81,7 @@
  * the reaping, and is left to OunceVK's exit at the quit.
  *
  * Mesa writes its messages to stderr: they go to mesa.log in the app's
- * folder. gpu_env= lines in arch-ounce.cfg set its environment.
+ * folder. gpu_env= lines in ubuntu-ounce.cfg set its environment.
  */
 #include <switch.h>
 #define VK_NO_PROTOTYPES
@@ -123,7 +123,7 @@ VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vkGetInstanceProcAddr(VkInstance instan
 
 enum { G_OFF, G_OPENING, G_OPEN, G_FAILED, G_CLOSED };
 
-static int g_enabled;                      /* gpu=1 in arch-ounce.cfg */
+static int g_enabled;                      /* gpu=1 in ubuntu-ounce.cfg */
 static volatile int g_touched;             /* OunceVK was asked to open the GPU: gpu_is_open */
 static int g_thread_live;                  /* g_thread was started (the quit waits for it) */
 /* The GPU thread. k_current() looks for a guest thread's context just
@@ -1245,7 +1245,7 @@ static VKAPI_ATTR VkResult VKAPI_CALL t_AllocateMemory(VkDevice d, const VkMemor
             int pid = th->task->pid;
             if (__atomic_exchange_n(&told, pid, __ATOMIC_RELAXED) != pid)
                 guest_klog(th, "gpu[%d]: vkAllocateMemory of %llu MiB refused: the heap has %llu MiB free, the loader "
-                           "keeps %llu MiB (gpu_mem_mb in arch-ounce.cfg is what programs are told they have)",
+                           "keeps %llu MiB (gpu_mem_mb in ubuntu-ounce.cfg is what programs are told they have)",
                            pid, (unsigned long long)(ai->allocationSize >> 20),
                            (unsigned long long)(heapGetFreeSize() >> 20), (unsigned long long)(g_floor >> 20));
         }
@@ -1776,8 +1776,8 @@ static const char *gpu_open(char *why, size_t len)
     uint32_t api = 0;
     inst_version(&api);
     VkApplicationInfo app = {.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,
-                             .pApplicationName = "arch-ounce",
-                             .pEngineName = "arch-ounce",
+                             .pApplicationName = "ubuntu-ounce",
+                             .pEngineName = "ubuntu-ounce",
                              .apiVersion = VK_API_VERSION_1_4};
     VkInstanceCreateInfo ici = {.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, .pApplicationInfo = &app};
     VkResult r = p_CreateInstance(&ici, NULL, &g_anchor);
@@ -1859,7 +1859,7 @@ static void gpu_thread(void *arg)
     snprintf(path, sizeof(path), "%s/mesa.log", g_dir);
     if (freopen(path, "a", stderr)) {
         setvbuf(stderr, NULL, _IONBF, 0);
-        fprintf(stderr, "=== arch-ounce: the GPU opens\n");
+        fprintf(stderr, "=== ubuntu-ounce: the GPU opens\n");
     }
     /* No present of libounce's own may be under way, or start, while
      * OunceVK opens (display_nx.c). */
@@ -1900,7 +1900,7 @@ static void gpu_thread(void *arg)
     }
     int left = stuck_devices();
     if (leave || left) {
-        klog("gpu: %s: what is left (and the anchor instance) is OunceVK's to close as arch-ounce exits",
+        klog("gpu: %s: what is left (and the anchor instance) is OunceVK's to close as ubuntu-ounce exits",
              leave ? "a program's thread may be inside OunceVK" : "a program's GPU work did not finish");
     } else if (g_anchor && p_DestroyInstance) {
         /* The last instance: OunceVK closes the GPU (about 170 ms). */
@@ -2030,7 +2030,7 @@ static int threads_in_driver(void)
  * framebuffer does. Unless a thread may still be inside OunceVK: then
  * nothing of OunceVK is touched any more (its locks may be that thread's,
  * and it may be using what would be destroyed), and OunceVK's own exit
- * (__nx_gpu_exit, as arch-ounce returns to the homebrew menu) closes the
+ * (__nx_gpu_exit, as ubuntu-ounce returns to the homebrew menu) closes the
  * GPU with everything in it. */
 static void gpu_shutdown(void *arg)
 {
@@ -2050,7 +2050,7 @@ static void gpu_shutdown(void *arg)
         /* No program gets the table from here on. */
         if (g_state != G_FAILED) {
             g_state = G_CLOSED;
-            snprintf(g_why, sizeof(g_why), "closed: arch-ounce is quitting");
+            snprintf(g_why, sizeof(g_why), "closed: ubuntu-ounce is quitting");
         }
         g_stop = 1;
         kcond_broadcast(&g_cv);

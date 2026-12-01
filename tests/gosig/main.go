@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // gosig: the Go runtime's use of signals and child processes, as a Go
-// program meets them under arch-ounce (tests/go-signals-test.sh runs it
+// program meets them under ubuntu-ounce (tests/go-signals-test.sh runs it
 // under plain qemu-aarch64 first, then under the loader):
 //
 //	gosig preempt   two goroutines spin with no call while main sleeps:

@@ -2,7 +2,7 @@
 # Signals (loader/src/ksignal.c) and child-exit notification (waitid,
 # pidfds: pidfd.c), on the PC:
 #
-#   AO_BIN=build/host-NAME/arch-ounce-host tests/signals-test.sh [image] [case ...]
+#   AO_BIN=build/host-NAME/ubuntu-ounce-host tests/signals-test.sh [image] [case ...]
 #
 # signals.c (no libc, a static PIE) is built with the NDK's clang into a
 # temporary directory that the loader mounts at /mnt/sd (-d). Each case runs
@@ -30,11 +30,11 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 SRC=$HERE/signals.c
 ROOT=${AO_ROOT:-$HERE/..}
-[ -f "$ROOT/build/rootfs-m1.lximg" ] || ROOT=/home/desktop/Documents/arch-ounce
+[ -f "$ROOT/build/rootfs-m1.lximg" ] || ROOT=/home/desktop/Documents/ubuntu-ounce
 cd "$ROOT"
 IMG=${1:-build/rootfs-m1.lximg}
 [ $# -gt 0 ] && shift
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 T=$(mktemp -d "${TMPDIR:-/tmp}/signals.XXXXXX") || exit 1
 trap 'rm -rf "$T"' EXIT
 pass=0
@@ -127,7 +127,7 @@ if [ -z "${*:-}" ]; then
             ok "asynchronous delivery on: a handler's moved pc goes through a slot (x16 and x17 kept)"
         else
             echo "status $rc, $remaps single-page code remaps, $written code writes logged" >>"$T/out"
-            grep -v 'code written' "$T/err" | grep '^\[\|arch-ounce\]' | tail -5 >>"$T/out"
+            grep -v 'code written' "$T/err" | grep '^\[\|ubuntu-ounce\]' | tail -5 >>"$T/out"
             bad "pcmove-x16 with AO_SIGNAL_INJECT=$inj" "$T/out"
         fi
     done

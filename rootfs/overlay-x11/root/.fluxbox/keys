@@ -1,4 +1,4 @@
-# arch-ounce: fluxbox's mouse buttons and keys (man fluxbox-keys). A tap on
+# ubuntu-ounce: fluxbox's mouse buttons and keys (man fluxbox-keys). A tap on
 # the desktop opens the menu: a touchscreen has no right button.
 OnDesktop Mouse1 :RootMenu
 OnDesktop Mouse2 :WorkspaceMenu

@@ -2,7 +2,7 @@
 # What shared memory brings the graphical image, on the PC: GTK 3's icons
 # (glycin), MIT-SHM between cairo and Xorg, and SQLite's WAL mode.
 #
-#   AO_BIN=build/host-NAME/arch-ounce-host tests/gtk-glycin-test.sh [image]
+#   AO_BIN=build/host-NAME/ubuntu-ounce-host tests/gtk-glycin-test.sh [image]
 #
 # The image is build/rootfs-x11.lximg (tests/x11-test.sh says how to build
 # it); each part is skipped when the image lacks what it needs.
@@ -26,7 +26,7 @@
 set -u
 cd "$(dirname "$0")/.."
 IMG=${1:-build/rootfs-x11.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 OUT=build/gtk-glycin-test
 pass=0
 fail=0
@@ -83,7 +83,7 @@ if have sqlite3; then
 else
     echo "SQLITE-NONE"
 fi
-for f in /etc/profile.d/arch-ounce.sh /etc/profile.d/x11-arch-ounce.sh; do
+for f in /etc/profile.d/ubuntu-ounce.sh /etc/profile.d/x11-ubuntu-ounce.sh; do
     ( GLYCIN_DISABLE_SANDBOX=; . "$f" >/dev/null 2>&1; echo "PROFILE $f: ${GLYCIN_DISABLE_SANDBOX:-unset}" )
 done
 EOF
@@ -153,7 +153,7 @@ fi
 # ---- X, MIT-SHM and GTK 3 ----------------------------------------------------------
 cat > "$OUT/guest.sh" <<'EOF'
 export DISPLAY=:0
-. /etc/profile.d/x11-arch-ounce.sh
+. /etc/profile.d/x11-ubuntu-ounce.sh
 unset GLYCIN_DISABLE_SANDBOX   # glycin is to find out about bwrap by itself
 command -v gtk3-widget-factory >/dev/null || { echo "GTK-NONE"; exit 0; }
 /usr/lib/Xorg :0 vt7 -nolisten tcp -dumbSched -noreset -logfile /tmp/Xorg.0.log > /tmp/xorg.out 2>&1 &
@@ -161,7 +161,7 @@ i=0
 while [ ! -S /tmp/.X11-unix/X0 ] && [ $i -lt 600 ]; do sleep 0.5; i=$((i + 1)); done
 [ -S /tmp/.X11-unix/X0 ] && echo "X-SOCKET" || { echo "X-NO-SOCKET"; cat /tmp/xorg.out /tmp/Xorg.0.log; exit 1; }
 xdpyinfo | grep -c "MIT-SHM" | sed 's/^/MIT-SHM-LISTED: /'
-/usr/local/bin/arch-ounce-x11-setup
+/usr/local/bin/ubuntu-ounce-x11-setup
 echo "SETUP-DONE"
 gtk3-widget-factory > /tmp/gtk.out 2>&1 &
 i=0

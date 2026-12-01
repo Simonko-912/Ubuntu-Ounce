@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: MIT
  *
- * gnet: glibc's own network-interface calls, as Arch's programs make them,
+ * gnet: glibc's own network-interface calls, as Ubuntu's programs make them,
  * printed in a stable form for tests/net-if-test.sh to compare with the
- * fixture (net-if/console.net). Built there against Arch's glibc. */
+ * fixture (net-if/console.net). Built there against Ubuntu's glibc. */
 #define _GNU_SOURCE
 #include <arpa/inet.h>
 #include <errno.h>

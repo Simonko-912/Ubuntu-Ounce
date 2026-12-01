@@ -16,7 +16,7 @@
  *
  * What differs from the image is tracked for persist.c, which saves it as a
  * manifest that rootfs_save_prepare describes and rootfs_load applies at
- * boot. Nothing below /tmp and /run is saved (both are tmpfs on Arch).
+ * boot. Nothing below /tmp and /run is saved (both are tmpfs on Ubuntu).
  *
  * The manifest's body (persist.c adds a header and a checksum; integers are
  * little-endian):

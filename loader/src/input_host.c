@@ -33,7 +33,7 @@
  * X Tab, - Escape, the D-pad the arrows): enough for the tests to see the
  * rule that a program's gamepad no longer types.
  *
- * Settings (ao_setting): AO_CFG=FILE, in arch-ounce.cfg's format.
+ * Settings (ao_setting): AO_CFG=FILE, in ubuntu-ounce.cfg's format.
  */
 #define _GNU_SOURCE
 #include "kernel.h"

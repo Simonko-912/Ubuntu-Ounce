@@ -11,7 +11,7 @@
  *                                     thread (kagent.c)
  *      Switch to the desktop / the terminal
  *      Software keyboard
- *   and a line that says HOME pauses arch-ounce with everything running.
+ *   and a line that says HOME pauses ubuntu-ounce with everything running.
  *
  * The same box asks the question at a start after a quit that kept VT 1
  * (quit.c, resume_terminal=1): Show it again (the shell starts in its
@@ -218,7 +218,7 @@ static int choose(int e)
         return A_NONE;
     case E_SAVE:
         if (!k_state_dir) {
-            set_status("Nothing is saved here: persist=0 in arch-ounce.cfg.", 1);
+            set_status("Nothing is saved here: persist=0 in ubuntu-ounce.cfg.", 1);
             return A_NONE;
         }
         if (g_saving)
@@ -404,7 +404,7 @@ static void line_of(int row, char *buf, size_t len, uint32_t *fg, uint32_t *bg, 
     if (g_asking && row > 0) {
         static const char *const q[NQ] = {"Show it again: the shell starts in that directory", "Start fresh"};
         if (row == 2) {
-            snprintf(buf, len, "arch-ounce kept the last session's terminal.");
+            snprintf(buf, len, "ubuntu-ounce kept the last session's terminal.");
         } else if (row == 3) {
             snprintf(buf, len, "Its shell was in %.40s.", g_ask_dir);
         } else if (row >= Q_ROW && row < Q_ROW + NQ) {
@@ -424,7 +424,7 @@ static void line_of(int row, char *buf, size_t len, uint32_t *fg, uint32_t *bg, 
         return;
     }
     if (row == 0) {
-        snprintf(buf, len, "arch-ounce");
+        snprintf(buf, len, "ubuntu-ounce");
         *fg = RGB_BORDER;
     } else if (row >= 2 && row < 2 + NENTRY) {
         int e = row - 2;
@@ -441,7 +441,7 @@ static void line_of(int row, char *buf, size_t len, uint32_t *fg, uint32_t *bg, 
         snprintf(buf, len, "%.*s", COLS - 4, g_status);   /* (within the box) */
         *fg = g_status_warn ? RGB_WARN : RGB_STATUS;
     } else if (row == 10) {
-        snprintf(buf, len, "HOME pauses arch-ounce with everything still running");
+        snprintf(buf, len, "HOME pauses ubuntu-ounce with everything still running");
         *fg = RGB_DIM;
     } else if (row == 11) {
         snprintf(buf, len, "D-pad: choose    A: select    B or +: close");
@@ -480,7 +480,7 @@ static void draw(int active)
             continue;
         int x = 2 * VT_CELL_W;
         if (r == 0) {
-            /* The title sits in the top border: " arch-ounce ". */
+            /* The title sits in the top border: " ubuntu-ounce ". */
             char title[COLS + 4];
             snprintf(title, sizeof(title), " %s ", text);
             vt_draw_text(g_px, BOX_W, BOX_W, BOX_H, x, 0, title, fg, bg);

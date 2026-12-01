@@ -1,5 +1,5 @@
 root:x:0:root
-alpm:x:999:
+_apt:x:999:
 sys:x:3:bin
 mem:x:8:
 ftp:x:11:

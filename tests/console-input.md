@@ -2,7 +2,7 @@
 
 What the PC's tests (`tests/input-test.sh`, `tests/menu-test.sh`) cannot
 show: what hid really reports on a Switch 2. Each step says what to look for;
-send back `sdmc:/switch/arch-ounce/arch-ounce.log` after the run, and note
+send back `sdmc:/switch/ubuntu-ounce/ubuntu-ounce.log` after the run, and note
 any step that did not do what it says.
 
 ## Before
@@ -16,11 +16,11 @@ any step that did not do what it says.
 - A USB keyboard and a USB mouse (through the dock, or a USB-C adapter),
   and if possible a Pro Controller.
 - No `usb_keyboard`, `usb_mouse`, `controllers`, `rumble` or
-  `resume_terminal` lines in `arch-ounce.cfg` (all on by default).
+  `resume_terminal` lines in `ubuntu-ounce.cfg` (all on by default).
 
 ## 1. The start
 
-1. Open arch-ounce. The log has one line
+1. Open ubuntu-ounce. The log has one line
    `input: 8 player(s) and the handheld Joy-Cons as gamepads (event3 and up);
    USB keyboard on, mouse on, rumble on`.
    - `hid takes one player only (...)`, `hid refused the USB keyboard (...)`
@@ -34,7 +34,7 @@ any step that did not do what it says.
 
 1. Press **+**. A box opens over the terminal: Resume (chosen), Quit and
    save, Save now, Switch to the desktop (VT 7), Software keyboard, and the
-   line "HOME pauses arch-ounce with everything still running".
+   line "HOME pauses ubuntu-ounce with everything still running".
 2. Press A, B, X, the D-pad, type on the USB keyboard, tap the terminal
    behind the box: nothing reaches the shell. The D-pad (and the left
    stick, and the keyboard's arrows) moves the choice.
@@ -84,20 +84,20 @@ any step that did not do what it says.
    - With the signals work merged, bash and nano end within the three
      seconds (`every program ended by itself`), and nano leaves
      `/tmp/x.save`.
-3. Open arch-ounce again. Before the shell starts, the box asks: "arch-ounce
+3. Open ubuntu-ounce again. Before the shell starts, the box asks: "ubuntu-ounce
    kept the last session's terminal. Its shell was in /usr/share." with
    Show it again (chosen) and Start fresh. **A**: VT 1 shows the last
-   session's lines (scroll back with the left stick), then "arch-ounce
+   session's lines (scroll back with the left stick), then "ubuntu-ounce
    restarted: the programs from last time were closed. The shell starts in
-   /usr/share". The prompt is `[root@alarm share]#`; `pwd` says
+   /usr/share". The prompt is `[root@ubuntu share]#`; `pwd` says
    `/usr/share`. (Left alone for 30 s, the question answers itself with
    Show it again.)
-4. Quit again the same way, open arch-ounce, and press **B** at the
+4. Quit again the same way, open ubuntu-ounce, and press **B** at the
    question: nothing of the last session, the shell in `/`.
 5. `history | tail`: the commands of the last sessions are there (bash
-   writes them as they run: `/etc/profile.d/arch-ounce-history.sh`).
-6. Close the game from the HOME menu while arch-ounce runs: the system's
-   exit request ends the main loop, and arch-ounce quits as Quit and save
+   writes them as they run: `/etc/profile.d/ubuntu-ounce-history.sh`).
+6. Close the game from the HOME menu while ubuntu-ounce runs: the system's
+   exit request ends the main loop, and ubuntu-ounce quits as Quit and save
    does if the system gives it the time (the log: `quitting: ending the
    Linux programs` and the lines above). Report whether it got that far:
    if it did, the next start shows the screen again. Either way bash's
@@ -175,13 +175,13 @@ any step that did not do what it says.
 
 ## 7. No screen for the menu
 
-1. `arch-ounce.cfg`: `gpu=1` and `gpu_fb=0` (no framebuffer; use the TCP
+1. `ubuntu-ounce.cfg`: `gpu=1` and `gpu_fb=0` (no framebuffer; use the TCP
    terminal). Press **+** on a controller the terminal has: the log says
    `input: + pressed; there is no screen for the menu: hold it 2 s to
    quit`; nothing opens.
 2. `evtest /dev/input/event3 &` over telnet, then press **+**: evtest sees
    `BTN_START`, no menu opens. Hold **+** two seconds: `input: + held:
-   quitting`, and arch-ounce quits as Quit and save does.
+   quitting`, and ubuntu-ounce quits as Quit and save does.
 3. Remove the two lines afterwards.
 
 ## Not done yet (console probes still to write)

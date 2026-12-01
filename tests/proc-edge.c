@@ -825,7 +825,7 @@ __attribute__((used)) void cmain(u64 *sp)
     const char *mode = argc > 1 ? argv[1] : "check";
     static char uts[6 * 65];
     sc(NR_uname, (i64)uts, 0, 0, 0, 0);
-    g_loader = has(uts + 2 * 65, 65, "arch-ounce");
+    g_loader = has(uts + 2 * 65, 65, "ubuntu-ounce");
     if (same(mode, "execd"))
         sc(NR_exit_group, argc > 2 ? argv[2][0] - '0' : 0, 0, 0, 0, 0);
     if (same(mode, "rlimit")) {

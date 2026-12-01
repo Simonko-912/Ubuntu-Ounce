@@ -5,7 +5,7 @@
 #   tests/x11-test.sh [image]      (default build/rootfs-x11.lximg)
 #
 # The image (tools/build-rootfs.sh lays rootfs/overlay only):
-#   python3 -I tools/alarm_fetch.py --manifest build/rootfs-x11.lximg.manifest.json \
+#   python3 -I tools/apt_fetch.py --manifest build/rootfs-x11.lximg.manifest.json \
 #       $(grep -v '^#' rootfs/packages-x11.txt)
 #   python3 -I tools/mklximg.py --manifest build/rootfs-x11.lximg.manifest.json \
 #       --add rootfs/overlay --add rootfs/overlay-x11 -o build/rootfs-x11.lximg
@@ -17,7 +17,7 @@
 # pseudo-terminal), and keeps what the framebuffer shows (AO_FB_DUMP) as
 # build/x11-test/desktop.png. About a minute under qemu.
 #
-# Environment: AO_BIN (default build/host/arch-ounce-host), AO_X11_WM
+# Environment: AO_BIN (default build/host/ubuntu-ounce-host), AO_X11_WM
 # (twm or fluxbox; default twm), AO_X11_GTK=1 (also starts
 # gtk3-widget-factory, icons included: GdkPixbuf's image loader, glycin,
 # uses memfd_create and shared memory, loader/src/shm.c; an image built
@@ -26,7 +26,7 @@
 set -u
 cd "$(dirname "$0")/.."
 IMG=${1:-build/rootfs-x11.lximg}
-BIN=${AO_BIN:-build/host/arch-ounce-host}
+BIN=${AO_BIN:-build/host/ubuntu-ounce-host}
 WM=${AO_X11_WM:-twm}
 GTK=${AO_X11_GTK:-0}
 OUT=build/x11-test
@@ -56,7 +56,7 @@ wait_for() {
 # tap at (1350, 675) lands at (900, 450), inside xev.
 cat > "$OUT/guest.sh" <<'EOF'
 export DISPLAY=:0
-. /etc/profile.d/x11-arch-ounce.sh
+. /etc/profile.d/x11-ubuntu-ounce.sh
 /usr/lib/Xorg :0 vt7 -nolisten tcp -dumbSched -noreset -logfile /tmp/Xorg.0.log > /tmp/xorg.out 2>&1 &
 i=0
 while [ ! -S /tmp/.X11-unix/X0 ] && [ $i -lt 600 ]; do sleep 0.5; i=$((i + 1)); done
@@ -79,7 +79,7 @@ grep -E "KeyPress|ButtonPress" -A2 /tmp/xev.txt | grep -oE "keysym [^)]*|button 
 echo
 pkill -x xev
 $WM &
-xterm -geometry 80x20+40+40 -e sh -c 'echo arch-ounce X11 on the framebuffer; uname -a; ls /dev/input; touch /tmp/xterm-up; exec bash' &
+xterm -geometry 80x20+40+40 -e sh -c 'echo ubuntu-ounce X11 on the framebuffer; uname -a; ls /dev/input; touch /tmp/xterm-up; exec bash' &
 i=0
 while [ ! -e /tmp/xterm-up ] && [ $i -lt 240 ]; do sleep 0.5; i=$((i + 1)); done
 sleep 2
@@ -87,7 +87,7 @@ echo "READY-XTERM"
 i=0
 while [ ! -s /tmp/typed ] && [ $i -lt 240 ]; do sleep 0.5; i=$((i + 1)); done
 echo "XTERM-TYPED: $(cat /tmp/typed 2>/dev/null)"
-[ "$GTK" = 1 ] && { /usr/local/bin/arch-ounce-x11-setup; gtk3-widget-factory > /tmp/gtk.out 2>&1 & }
+[ "$GTK" = 1 ] && { /usr/local/bin/ubuntu-ounce-x11-setup; gtk3-widget-factory > /tmp/gtk.out 2>&1 & }
 echo "READY-DESKTOP"
 sleep 1000
 EOF
