@@ -135,7 +135,7 @@ TRIGGERS = {
     "/usr/share/man": ["mandb", "-q"],
     "/usr/share/icons": ["gtk-update-icon-cache", "-q", "-f", "/usr/share/icons/hicolor"],
     "/etc/fonts": ["fc-cache", "-f"],
-    "/usr/lib/imlib2": ["imlib2-b gid", "-q"],
+    "/usr/lib/imlib2": ["ldconfig"],
     "/usr/share/fonts": ["fc-cache", "-f"],
 }
 
